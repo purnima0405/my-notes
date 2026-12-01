@@ -1,0 +1,57 @@
+---
+import { getNotes, getSections } from '../lib/notes';
+const notes = await getNotes();
+const sections = (await getSections()).filter((s) => s.notes.length);
+const resources = notes.reduce((n, e) => n + (e.data.resources?.length ?? 0), 0);
+const days = Math.max(0, ...notes.map((n) => n.data.day ?? 0));
+const ids = JSON.stringify(notes.map((n) => n.id));
+const plural = (n: number, w: string) => `${w}${n === 1 ? '' : 's'}`;
+---
+
+<div class="stats not-content" data-ids={ids}>
+	<div><strong>{notes.length}</strong><span>{plural(notes.length, 'note')}</span></div>
+	<div><strong>{days}</strong><span>{plural(days, 'day')} logged</span></div>
+	<div><strong>{sections.length}</strong><span>{plural(sections.length, 'topic')}</span></div>
+	<div><strong>{resources}</strong><span>{plural(resources, 'resource')}</span></div>
+	<a href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/revise/`}><strong data-due>–</strong><span>to revise</span></a>
+</div>
+
+<script>
+	import { getRevision } from '../lib/revision';
+	const el = document.querySelector<HTMLElement>('.stats[data-ids]');
+	if (el) {
+		const ids: string[] = JSON.parse(el.dataset.ids!);
+		const due = ids.filter((id) => { const r = getRevision(id); return !r || r.due; }).length;
+		el.querySelector('[data-due]')!.textContent = String(due);
+	}
+</script>
+
+<style>
+	.stats {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+		gap: 0.75rem;
+		margin: 2rem 0 3rem;
+	}
+	.stats > * {
+		display: flex;
+		flex-direction: column;
+		padding: 1rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.75rem;
+		background: var(--sl-color-bg-nav);
+		text-decoration: none;
+	}
+	a:hover {
+		border-color: var(--sl-color-accent);
+	}
+	strong {
+		font-size: 1.75rem;
+		line-height: 1.1;
+		color: var(--sl-color-white);
+	}
+	span {
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+	}
+</style>

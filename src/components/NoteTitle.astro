@@ -1,0 +1,115 @@
+---
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+import { dayLabel, formatDate, readingMinutes } from '../lib/notes';
+
+const { entry } = Astro.locals.starlightRoute;
+const isNote = entry.id.includes('/');
+const { day, date, tags } = entry.data;
+const minutes = readingMinutes(entry.body);
+---
+
+{isNote && dayLabel(day) && <p class="note-kicker">{dayLabel(day)}</p>}
+<Default />
+{
+	isNote && (
+		<div class="note-meta">
+			{date && <time datetime={date.toISOString()}>{formatDate(date)}</time>}
+			<span>{minutes} min read</span>
+			<button type="button" class="listen" data-listen aria-pressed="false">
+				<span class="listen-icon" aria-hidden="true">🔊</span>
+				<span data-listen-label>Listen</span>
+			</button>
+			{tags.length > 0 && (
+				<ul class="tags" aria-label="Tags">
+					{tags.map((t) => (
+						<li>#{t}</li>
+					))}
+				</ul>
+			)}
+		</div>
+	)
+}
+
+<script>
+	// Read the note aloud with the browser's built-in speech engine (works offline, on phones too).
+	const btn = document.querySelector<HTMLButtonElement>('[data-listen]');
+	const label = btn?.querySelector('[data-listen-label]');
+	if (btn && label && 'speechSynthesis' in window) {
+		const synth = window.speechSynthesis;
+		const stop = () => {
+			synth.cancel();
+			btn.setAttribute('aria-pressed', 'false');
+			label.textContent = 'Listen';
+		};
+		btn.addEventListener('click', () => {
+			if (synth.speaking) return stop();
+			const content = document.querySelector('.sl-markdown-content');
+			if (!content) return;
+			const clone = content.cloneNode(true) as HTMLElement;
+			clone.querySelectorAll('pre, .expressive-code, script, style').forEach((n) => n.remove());
+			const utter = new SpeechSynthesisUtterance(
+				(document.querySelector('h1')?.textContent ?? '') + '. ' + clone.innerText,
+			);
+			utter.rate = 1.05;
+			utter.onend = stop;
+			synth.speak(utter);
+			btn.setAttribute('aria-pressed', 'true');
+			label.textContent = 'Stop';
+		});
+		window.addEventListener('pagehide', () => synth.cancel());
+	} else if (btn) {
+		btn.hidden = true;
+	}
+</script>
+
+<style>
+	.note-kicker {
+		margin: 1rem 0 -0.75rem;
+		font-size: var(--sl-text-sm);
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--sl-color-accent-high);
+	}
+	.note-meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem 1rem;
+		margin-top: 0.75rem;
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+	}
+	.listen {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		padding: 0.15rem 0.6rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 999px;
+		background: transparent;
+		color: inherit;
+		font: inherit;
+		cursor: pointer;
+	}
+	.listen:hover,
+	.listen[aria-pressed='true'] {
+		border-color: var(--sl-color-accent);
+		color: var(--sl-color-white);
+	}
+	.tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.tags li {
+		margin: 0;
+		padding: 0.05rem 0.5rem;
+		border-radius: 999px;
+		background: var(--sl-color-accent-low);
+		color: var(--sl-color-accent-high);
+	}
+</style>

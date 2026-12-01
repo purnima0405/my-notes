@@ -1,0 +1,72 @@
+---
+import { getNotes, href, dayLabel, resourceIcons } from '../lib/notes';
+const notes = await getNotes();
+const rows = notes.flatMap((n) => n.data.resources.map((r) => ({ ...r, note: n })));
+const types = [...new Set(rows.map((r) => r.type))];
+---
+
+<div class="all-resources not-content">
+	{rows.length === 0 && <p>No resources yet. Add a <code>resources:</code> list to a note’s frontmatter.</p>}
+	{
+		types.map((t) => (
+			<section>
+				<h2>
+					<span aria-hidden="true">{resourceIcons[t]}</span> {t[0].toUpperCase() + t.slice(1)}s
+				</h2>
+				<ul>
+					{rows
+						.filter((r) => r.type === t)
+						.map((r) => (
+							<li>
+								<a href={r.url} target="_blank" rel="noopener" class="title">
+									{r.title}
+								</a>
+								<span class="sub">
+									from{' '}
+									<a href={href(r.note.id)}>
+										{dayLabel(r.note.data.day) && `${dayLabel(r.note.data.day)} · `}
+										{r.note.data.title}
+									</a>
+								</span>
+							</li>
+						))}
+				</ul>
+			</section>
+		))
+	}
+</div>
+
+<style>
+	.all-resources {
+		display: grid;
+		gap: 2rem;
+	}
+	h2 {
+		font-size: var(--sl-text-h4);
+		color: var(--sl-color-white);
+		margin: 0 0 0.75rem;
+	}
+	ul {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		gap: 0.5rem;
+	}
+	li {
+		display: flex;
+		flex-direction: column;
+		padding: 0.7rem 1rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.6rem;
+		background: var(--sl-color-bg-nav);
+	}
+	.title {
+		font-weight: 600;
+		color: var(--sl-color-white);
+	}
+	.sub {
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+	}
+</style>

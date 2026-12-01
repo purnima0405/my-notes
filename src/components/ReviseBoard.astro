@@ -1,0 +1,204 @@
+---
+import { getNotes, getSections, href, dayLabel, sectionOf } from '../lib/notes';
+const notes = await getNotes();
+const sections = await getSections();
+const titleOf = Object.fromEntries(sections.map((s) => [s.id, s.title]));
+const tags = [...new Set(notes.flatMap((n) => n.data.tags))].sort();
+---
+
+<div class="board not-content">
+	<div class="controls">
+		<button type="button" data-random class="primary">🎲 Revise a random note</button>
+		<label>
+			Show
+			<select data-filter>
+				<option value="due">Due &amp; never revised</option>
+				<option value="all">All notes</option>
+				{sections.map((s) => <option value={`section:${s.id}`}>Topic: {s.title}</option>)}
+				{tags.map((t) => <option value={`tag:${t}`}>#{t}</option>)}
+			</select>
+		</label>
+	</div>
+
+	<ul data-list>
+		{
+			notes.map((n) => (
+				<li data-id={n.id} data-section={sectionOf(n)} data-tags={n.data.tags.join(' ')}>
+					<a href={href(n.id)}>
+						<span class="title">
+							{dayLabel(n.data.day) && <span class="day">{dayLabel(n.data.day)}</span>}
+							{n.data.title}
+						</span>
+						<span class="sub">{titleOf[sectionOf(n) ?? ''] ?? ''}</span>
+					</a>
+					<span class="status" data-status>
+						Never revised
+					</span>
+				</li>
+			))
+		}
+	</ul>
+	<p class="empty" data-empty hidden>🎉 Nothing due. Come back later, or pick “All notes”.</p>
+	<p class="hint">
+		Revision progress is saved in this browser only, so each device (phone, laptop) keeps its own schedule. Intervals grow
+		1 → 3 → 7 → 14 → 30 → 60 → 120 days each time you mark a note as revised.
+	</p>
+</div>
+
+<script>
+	import { getRevision } from '../lib/revision';
+	const list = document.querySelector<HTMLElement>('[data-list]')!;
+	const filter = document.querySelector<HTMLSelectElement>('[data-filter]')!;
+	const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+	const items = [...list.querySelectorAll<HTMLLIElement>('li')];
+	const DAY = 86_400_000;
+
+	const isDue = (li: HTMLLIElement) => {
+		const r = getRevision(li.dataset.id!);
+		return !r || r.due;
+	};
+
+	for (const li of items) {
+		const r = getRevision(li.dataset.id!);
+		const s = li.querySelector('[data-status]')!;
+		if (!r) {
+			s.textContent = 'Never revised';
+			li.classList.add('new');
+		} else if (r.due) {
+			s.textContent = `Due · revised ${r.count}×`;
+			li.classList.add('due');
+		} else {
+			s.textContent = `✓ next in ${Math.max(1, Math.round((r.next - Date.now()) / DAY))}d`;
+			li.classList.add('ok');
+		}
+	}
+	// Due first (oldest), then never revised, then the rest.
+	const rank = (li: HTMLLIElement) => (li.classList.contains('due') ? 0 : li.classList.contains('new') ? 1 : 2);
+	items.sort((a, b) => rank(a) - rank(b)).forEach((li) => list.append(li));
+
+	const visible = () => items.filter((li) => !li.hidden);
+	const apply = () => {
+		const v = filter.value;
+		for (const li of items) {
+			li.hidden =
+				v === 'due'
+					? !isDue(li)
+					: v.startsWith('section:')
+						? li.dataset.section !== v.slice(8)
+						: v.startsWith('tag:')
+							? !li.dataset.tags!.split(' ').includes(v.slice(4))
+							: false;
+		}
+		empty.hidden = visible().length > 0;
+	};
+	filter.addEventListener('change', apply);
+	apply();
+
+	document.querySelector('[data-random]')!.addEventListener('click', () => {
+		const pool = visible().length ? visible() : items;
+		const pick = pool[Math.floor(Math.random() * pool.length)];
+		if (pick) location.href = pick.querySelector('a')!.href;
+	});
+</script>
+
+<style>
+	.controls {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem 1.5rem;
+		align-items: center;
+		justify-content: space-between;
+		margin-bottom: 1.25rem;
+	}
+	.primary {
+		padding: 0.6rem 1.1rem;
+		border: 0;
+		border-radius: 0.5rem;
+		background: var(--sl-color-accent);
+		color: var(--sl-color-black);
+		font: inherit;
+		font-weight: 600;
+		cursor: pointer;
+	}
+	label {
+		display: flex;
+		gap: 0.5rem;
+		align-items: center;
+		color: var(--sl-color-gray-3);
+		font-size: var(--sl-text-sm);
+	}
+	select {
+		padding: 0.4rem 0.5rem;
+		border-radius: 0.4rem;
+		border: 1px solid var(--sl-color-gray-5);
+		background: var(--sl-color-bg-nav);
+		color: var(--sl-color-white);
+		font: inherit;
+		max-width: 60vw;
+	}
+	ul {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		gap: 0.5rem;
+	}
+	li {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 0.7rem 1rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.6rem;
+		background: var(--sl-color-bg-nav);
+	}
+	li[hidden] {
+		display: none;
+	}
+	li a {
+		display: flex;
+		flex-direction: column;
+		text-decoration: none;
+		min-width: 0;
+	}
+	.title {
+		color: var(--sl-color-white);
+		font-weight: 600;
+	}
+	.day {
+		color: var(--sl-color-accent-high);
+		font-size: var(--sl-text-sm);
+		margin-right: 0.5rem;
+	}
+	.sub {
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+	}
+	.status {
+		flex: none;
+		font-size: var(--sl-text-xs);
+		padding: 0.15rem 0.55rem;
+		border-radius: 999px;
+		background: var(--sl-color-gray-6);
+		color: var(--sl-color-gray-2);
+	}
+	li.due .status {
+		background: var(--sl-color-accent-low);
+		color: var(--sl-color-accent-high);
+		font-weight: 600;
+	}
+	li.ok .status {
+		color: var(--sl-color-green-high, var(--sl-color-gray-2));
+	}
+	.empty {
+		padding: 1rem;
+		text-align: center;
+		color: var(--sl-color-gray-3);
+	}
+	.hint {
+		margin-top: 2rem;
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+	}
+</style>

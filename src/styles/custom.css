@@ -1,0 +1,45 @@
+/* Accent colours (red, matching the MN icon). */
+:root {
+	--sl-color-accent-low: #3b0d0d;
+	--sl-color-accent: #ef4444;
+	--sl-color-accent-high: #fecaca;
+	--sl-content-width: 48rem;
+}
+:root[data-theme='light'] {
+	--sl-color-accent-low: #fee2e2;
+	--sl-color-accent: #dc2626;
+	--sl-color-accent-high: #7f1d1d;
+}
+
+/* Comfortable reading on phones and tablets. */
+.sl-markdown-content {
+	line-height: 1.75;
+}
+.sl-markdown-content img {
+	border-radius: 0.5rem;
+}
+
+/* <details> blocks become flip-style revision cards. */
+.sl-markdown-content details {
+	border: 1px solid var(--sl-color-gray-5);
+	border-left: 3px solid var(--sl-color-accent);
+	border-radius: 0.5rem;
+	padding: 0.6rem 1rem;
+	background: var(--sl-color-bg-nav);
+}
+.sl-markdown-content details + details {
+	margin-top: 0.6rem;
+}
+.sl-markdown-content details summary {
+	cursor: pointer;
+	font-weight: 600;
+	color: var(--sl-color-white);
+}
+.sl-markdown-content details[open] summary {
+	margin-bottom: 0.5rem;
+}
+
+/* Splash (home) hero spacing. */
+.hero {
+	padding-bottom: 1rem;
+}

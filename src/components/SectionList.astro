@@ -1,0 +1,101 @@
+---
+import { getSections, href, dayLabel } from '../lib/notes';
+const sections = (await getSections()).filter((s) => s.notes.length > 0 || Astro.props.showEmpty);
+---
+
+<div class="sections not-content">
+	{
+		sections.map((s) => (
+			<section>
+				<h2>
+					<a href={href(s.id)}>{s.title}</a>
+					<span class="count">{s.notes.length} {s.notes.length === 1 ? 'note' : 'notes'}</span>
+				</h2>
+				{s.description && <p class="desc">{s.description}</p>}
+				<ol>
+					{s.notes.map((n) => (
+						<li>
+							<a href={href(n.id)}>
+								<span class="day">{dayLabel(n.data.day) ?? '•'}</span>
+								<span class="text">
+									<span class="title">{n.data.title}</span>
+									{n.data.description && <span class="sub">{n.data.description}</span>}
+								</span>
+							</a>
+						</li>
+					))}
+				</ol>
+			</section>
+		))
+	}
+</div>
+
+<style>
+	.sections {
+		display: grid;
+		gap: 2.5rem;
+	}
+	h2 {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+		margin: 0;
+		font-size: var(--sl-text-h3);
+		border-bottom: 1px solid var(--sl-color-hairline);
+		padding-bottom: 0.5rem;
+	}
+	h2 a {
+		color: var(--sl-color-white);
+		text-decoration: none;
+	}
+	h2 a:hover {
+		color: var(--sl-color-accent-high);
+	}
+	.count {
+		font-size: var(--sl-text-sm);
+		font-weight: 400;
+		color: var(--sl-color-gray-3);
+		white-space: nowrap;
+	}
+	.desc {
+		margin: 0.5rem 0 0;
+		color: var(--sl-color-gray-3);
+	}
+	ol {
+		list-style: none;
+		padding: 0;
+		margin: 0.75rem 0 0;
+	}
+	li a {
+		display: flex;
+		gap: 1rem;
+		padding: 0.65rem 0.5rem;
+		border-radius: 0.5rem;
+		text-decoration: none;
+		color: var(--sl-color-gray-2);
+	}
+	li a:hover {
+		background: var(--sl-color-gray-6);
+	}
+	.day {
+		flex: none;
+		width: 4.25rem;
+		font-size: var(--sl-text-sm);
+		font-weight: 600;
+		color: var(--sl-color-accent-high);
+		padding-top: 0.1rem;
+	}
+	.text {
+		display: flex;
+		flex-direction: column;
+	}
+	.title {
+		color: var(--sl-color-white);
+		font-weight: 600;
+	}
+	.sub {
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+	}
+</style>
