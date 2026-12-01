@@ -1,16 +1,16 @@
 ---
 import Default from '@astrojs/starlight/components/Footer.astro';
-import { getSections, href, dayLabel, resourceIcons, sectionOf } from '../lib/notes';
+import { getSections, href, dayLabel, sectionOf } from '../lib/notes';
 
 const { entry } = Astro.locals.starlightRoute;
-const isNote = entry.id.includes('/');
+const isNote = entry.id.includes('/') && entry.data.sidebar?.order !== 0;
 const resources = entry.data.resources ?? [];
 
-let related: Awaited<ReturnType<typeof getSections>>[number]['notes'] = [];
-let section: Awaited<ReturnType<typeof getSections>>[number] | undefined;
-if (isNote) {
-	section = (await getSections()).find((s) => s.id === sectionOf(entry));
-	const list = section?.notes ?? [];
+const sections = await getSections();
+const section = isNote ? sections.find((s) => s.id === sectionOf(entry)) : undefined;
+let related: NonNullable<typeof section>['notes'] = [];
+if (section) {
+	const list = section.notes;
 	const i = list.findIndex((n) => n.id === entry.id);
 	related = [...list.slice(i + 1), ...list.slice(0, Math.max(0, i))].slice(0, 3);
 }
@@ -18,21 +18,16 @@ if (isNote) {
 
 {
 	isNote && resources.length > 0 && (
-		<section class="resources" aria-labelledby="resources-heading">
+		<section class="block resources" aria-labelledby="resources-heading">
 			<h2 id="resources-heading">Resources</h2>
 			<ul>
 				{resources.map((r) => (
 					<li>
+						<span class="kind">{r.type}</span>
 						<a href={r.url} target="_blank" rel="noopener">
-							<span class="icon" aria-hidden="true">{resourceIcons[r.type]}</span>
-							<span class="body">
-								<span class="title">{r.title}</span>
-								<span class="sub">
-									{r.type}
-									{r.note && <> · {r.note}</>}
-								</span>
-							</span>
+							{r.title}
 						</a>
+						{r.note && <span class="sub"> · {r.note}</span>}
 					</li>
 				))}
 			</ul>
@@ -42,34 +37,34 @@ if (isNote) {
 
 {
 	isNote && (
-		<section class="revise-box" data-revise={entry.id}>
+		<section class="block revise-box" data-revise={entry.id}>
 			<div>
-				<strong>Revision</strong>
+				<p class="eyebrow">Revision</p>
 				<p data-revise-status>Not revised yet on this device.</p>
 			</div>
-			<button type="button" data-revise-btn>✓ Mark as revised</button>
+			<button type="button" class="btn" data-revise-btn>
+				Mark as revised
+			</button>
 		</section>
 	)
 }
 
 {
 	related.length > 0 && section && (
-		<section class="keep-reading">
+		<section class="block keep-reading">
 			<h2>Keep reading</h2>
 			<ul>
 				{related.map((n) => (
 					<li>
-						<a href={href(n.id)}>
-							<span class="title">
-								{dayLabel(n.data.day) && <span class="day">{dayLabel(n.data.day)}</span>}
-								{n.data.title}
-							</span>
-							{n.data.description && <span class="sub">{n.data.description}</span>}
-						</a>
+						{dayLabel(n.data.day) && <span class="kind">{dayLabel(n.data.day)}</span>}
+						<a href={href(n.id)}>{n.data.title}</a>
+						{n.data.description && <p class="sub">{n.data.description}</p>}
 					</li>
 				))}
 			</ul>
-			<a class="all" href={href(section.id)}>All notes in {section.title} →</a>
+			<a class="all" href={href(section.id)}>
+				All {section.title} →
+			</a>
 		</section>
 	)
 }
@@ -82,13 +77,8 @@ if (isNote) {
 	if (box) {
 		const id = box.dataset.revise!;
 		const status = box.querySelector('[data-revise-status]')!;
-		const btn = box.querySelector<HTMLButtonElement>('[data-revise-btn]')!;
-		const render = () => {
-			const r = getRevision(id);
-			status.textContent = describe(r);
-			box.classList.toggle('done', !!r && !r.due);
-		};
-		btn.addEventListener('click', () => {
+		const render = () => (status.textContent = describe(getRevision(id)));
+		box.querySelector('[data-revise-btn]')!.addEventListener('click', () => {
 			markRevised(id);
 			render();
 		});
@@ -97,12 +87,16 @@ if (isNote) {
 </script>
 
 <style>
-	section {
-		margin-top: 2.5rem;
+	.block {
+		margin-bottom: 2.5rem;
+		padding-top: 2rem;
+		border-top: 1px solid var(--sl-color-hairline);
 	}
 	h2 {
-		font-size: var(--sl-text-h4);
-		margin-bottom: 0.75rem;
+		font-family: var(--font-serif);
+		font-weight: 500;
+		font-size: 1.6rem;
+		margin: 0 0 1rem;
 		color: var(--sl-color-white);
 	}
 	ul {
@@ -110,56 +104,32 @@ if (isNote) {
 		padding: 0;
 		margin: 0;
 		display: grid;
-		gap: 0.5rem;
+		gap: 0.9rem;
 	}
-	.resources a,
-	.keep-reading li a {
-		display: flex;
-		gap: 0.75rem;
-		align-items: flex-start;
-		padding: 0.75rem 1rem;
-		border: 1px solid var(--sl-color-gray-5);
-		border-radius: 0.6rem;
-		text-decoration: none;
-		color: var(--sl-color-gray-2);
-		background: var(--sl-color-bg-nav);
+	.kind {
+		display: block;
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--sl-color-gray-3);
 	}
-	.resources a:hover,
-	.keep-reading li a:hover {
-		border-color: var(--sl-color-accent);
-	}
-	.keep-reading li a {
-		flex-direction: column;
-		gap: 0.2rem;
-	}
-	.icon {
-		font-size: 1.1rem;
-		line-height: 1.4;
-		width: 1.5rem;
-		text-align: center;
-	}
-	.body {
-		display: flex;
-		flex-direction: column;
-	}
-	.title {
-		color: var(--sl-color-white);
-		font-weight: 600;
+	li a {
+		font-family: var(--font-serif);
+		font-size: 1.15rem;
+		color: var(--brand);
+		text-underline-offset: 3px;
 	}
 	.sub {
+		margin: 0.15rem 0 0;
 		font-size: var(--sl-text-sm);
 		color: var(--sl-color-gray-3);
-		text-transform: none;
-	}
-	.day {
-		color: var(--sl-color-accent-high);
-		margin-right: 0.5rem;
-		font-size: var(--sl-text-sm);
 	}
 	.all {
 		display: inline-block;
-		margin-top: 0.75rem;
+		margin-top: 1.1rem;
 		font-size: var(--sl-text-sm);
+		color: var(--brand);
 	}
 	.revise-box {
 		display: flex;
@@ -167,27 +137,13 @@ if (isNote) {
 		gap: 1rem;
 		align-items: center;
 		justify-content: space-between;
-		padding: 1rem 1.25rem;
-		border-radius: 0.75rem;
-		border: 1px dashed var(--sl-color-accent);
-		background: var(--sl-color-accent-low);
-	}
-	.revise-box.done {
-		border-style: solid;
 	}
 	.revise-box p {
-		margin: 0.15rem 0 0;
+		margin: 0;
+	}
+	.revise-box [data-revise-status] {
+		margin-top: 0.3rem;
 		font-size: var(--sl-text-sm);
 		color: var(--sl-color-gray-2);
-	}
-	.revise-box button {
-		padding: 0.5rem 1rem;
-		border: 0;
-		border-radius: 0.5rem;
-		background: var(--sl-color-accent);
-		color: var(--sl-color-black);
-		font: inherit;
-		font-weight: 600;
-		cursor: pointer;
 	}
 </style>

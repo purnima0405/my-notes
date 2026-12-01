@@ -1,79 +1,115 @@
 #!/usr/bin/env node
 /**
- * Create a new note.
+ * Create a Markdown note, or import a standalone HTML note.
  *
- *   npm run new -- "Attention" --topic llms
- *   npm run new -- "KV Cache" --topic llms --tags llms,inference
- *   npm run new -- "Random thought" --topic misc --no-day
+ *   npm run new -- "KV Cache" --notebook engineering --tags llms,inference
+ *   npm run new -- "VLOOKUP vs XLOOKUP" --notebook excel
+ *   npm run new -- ~/Documents/Design\ Notes/Colour.html --notebook design
+ *   npm run new -- "Random thought" --notebook articles --no-day
  *
- * --topic   folder under src/content/docs (created, with an overview page, if new). Default: "daily".
- * --no-day  don't give it a "Day NN" number.
- * --tags    comma-separated tags.
+ * --notebook  engineering | excel | design | articles (or any folder in src/content/docs)
+ * --tags      comma-separated tags
+ * --no-day    don't number it "Day NN"
  */
 import fs from 'node:fs';
 import path from 'node:path';
 
 const args = process.argv.slice(2);
-const flag = (name) => {
-	const i = args.indexOf(`--${name}`);
-	return i === -1 ? undefined : args[i + 1];
+const flag = (...names) => {
+	for (const name of names) {
+		const i = args.indexOf(`--${name}`);
+		if (i !== -1) return args[i + 1];
+	}
 };
-const title = args.find((a, i) => !a.startsWith('--') && !args[i - 1]?.startsWith('--'));
-if (!title) {
-	console.error('Usage: npm run new -- "Note title" [--topic <folder>] [--tags a,b] [--no-day]');
+const input = args.find((a, i) => !a.startsWith('--') && !args[i - 1]?.match(/^--(notebook|topic|tags)$/));
+const notebook = flag('notebook', 'topic');
+if (!input || !notebook) {
+	console.error('Usage: npm run new -- "Note title" --notebook <engineering|excel|design|articles> [--tags a,b] [--no-day]');
+	console.error('       npm run new -- path/to/note.html --notebook design');
 	process.exit(1);
 }
 
 const slugify = (s) =>
 	s
+		.normalize('NFKD')
 		.toLowerCase()
+		.replace(/&/g, ' and ')
 		.replace(/[^a-z0-9]+/g, '-')
 		.replace(/^-|-$/g, '');
 
 const docs = path.resolve('src/content/docs');
-const topic = slugify(flag('topic') ?? 'daily');
-const dir = path.join(docs, topic);
+const dir = path.join(docs, slugify(notebook));
 const today = new Date().toISOString().slice(0, 10);
-
-// Highest existing day number across all notes.
-const walk = (d) =>
-	fs.readdirSync(d, { withFileTypes: true }).flatMap((e) =>
-		e.isDirectory() ? walk(path.join(d, e.name)) : /\.mdx?$/.test(e.name) ? [path.join(d, e.name)] : [],
-	);
-const maxDay = Math.max(0, ...walk(docs).map((f) => Number(fs.readFileSync(f, 'utf8').match(/^day:\s*(\d+)/m)?.[1] ?? 0)));
-const day = args.includes('--no-day') ? undefined : maxDay + 1;
+const rel = (p) => path.relative(process.cwd(), p);
 
 if (!fs.existsSync(dir)) {
+	const title = notebook.replace(/(^|[-_ ])(\w)/g, (_, sp, c) => (sp ? ' ' : '') + c.toUpperCase()) + ' Notes';
 	fs.mkdirSync(dir, { recursive: true });
-	const pretty = (flag('topic') ?? 'Daily').replace(/(^|[-_ ])(\w)/g, (_, sp, c) => (sp ? ' ' : '') + c.toUpperCase());
 	fs.writeFileSync(
-		path.join(dir, 'index.md'),
-		`---\ntitle: ${pretty}\ndescription: Notes on ${pretty}.\nsidebar:\n  label: Overview\n  order: 0\n---\n\nNotes on ${pretty}.\n`,
+		path.join(dir, 'index.mdx'),
+		`---\ntitle: ${title}\ndescription: ""\nsectionOrder: 50\ntableOfContents: false\nsidebar:\n  label: Overview\n  order: 0\n---\n\nimport NotebookIndex from '../../../components/NotebookIndex.astro';\n\n<NotebookIndex />\n`,
 	);
-	console.log(`Created topic: ${path.relative(process.cwd(), dir)}/`);
+	console.log(`Created notebook: ${rel(dir)}/`);
 }
 
-const file = path.join(dir, `${slugify(title)}.md`);
-if (fs.existsSync(file)) {
-	console.error(`Already exists: ${path.relative(process.cwd(), file)}`);
-	process.exit(1);
-}
-
+// Next day number within this notebook (Markdown `day:` or HTML <meta name="note:day">).
+const existing = fs
+	.readdirSync(dir)
+	.filter((f) => /\.(mdx?|html)$/.test(f))
+	.map((f) => fs.readFileSync(path.join(dir, f), 'utf8'));
+const maxDay = Math.max(
+	0,
+	...existing.map((s) => Number(s.match(/^day:\s*(\d+)/m)?.[1] ?? s.match(/name="note:day"\s+content="(\d+)"/)?.[1] ?? 0)),
+);
+const day = args.includes('--no-day') ? undefined : maxDay + 1;
+const dd = day ? String(day).padStart(2, '0') : '';
 const tags = (flag('tags') ?? '')
 	.split(',')
 	.map((t) => t.trim())
 	.filter(Boolean);
-const dd = day ? String(day).padStart(2, '0') : '';
-const q = (s) => JSON.stringify(s);
 
+// ── Import an HTML note ───────────────────────────────────────────────
+if (input.endsWith('.html')) {
+	const src = path.resolve(input.replace(/^~(?=\/)/, process.env.HOME ?? '~'));
+	if (!fs.existsSync(src)) {
+		console.error(`File not found: ${src}`);
+		process.exit(1);
+	}
+	let html = fs.readFileSync(src, 'utf8');
+	const title = (html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] ?? path.basename(src, '.html')).replace(/&amp;/g, '&').trim();
+	const dest = path.join(dir, `${slugify(title.replace(/\s+notes?$/i, '')) || slugify(path.basename(src, '.html'))}.html`);
+	if (fs.existsSync(dest)) {
+		console.error(`Already exists: ${rel(dest)}`);
+		process.exit(1);
+	}
+	const has = (name) => new RegExp(`name="${name}"`).test(html);
+	const add = [
+		day && !has('note:day') && `<meta name="note:day" content="${day}">`,
+		!has('note:date') && `<meta name="note:date" content="${today}">`,
+		tags.length && !has('note:tags') && `<meta name="note:tags" content="${tags.join(', ')}">`,
+	].filter(Boolean);
+	if (add.length) html = html.replace(/<title>/i, add.join('\n') + '\n<title>');
+	fs.writeFileSync(dest, html);
+	console.log(`Imported HTML note: ${rel(dest)}${day && !has('note:day') ? ` (Day ${dd})` : ''}`);
+	console.log('Tip: add <meta name="description"> and <meta name="note:resource" content="video | Title | URL"> in its <head>.');
+	process.exit(0);
+}
+
+// ── Create a Markdown note ────────────────────────────────────────────
+const file = path.join(dir, `${slugify(input)}.md`);
+if (fs.existsSync(file)) {
+	console.error(`Already exists: ${rel(file)}`);
+	process.exit(1);
+}
+const q = (s) => JSON.stringify(s);
 fs.writeFileSync(
 	file,
 	`---
-title: ${q(title)}
+title: ${q(input)}
 description: ""
 ${day ? `day: ${day}\n` : ''}date: ${today}
 tags: [${tags.join(', ')}]
-${day ? `sidebar:\n  label: ${q(`Day ${dd} · ${title}`)}\n  order: ${day}\n` : ''}resources: []
+resources: []
 # resources:
 #   - title: ""
 #     url: https://
@@ -105,4 +141,4 @@ Answer.
 </details>
 `,
 );
-console.log(`Created note: ${path.relative(process.cwd(), file)}${day ? ` (Day ${dd})` : ''}`);
+console.log(`Created note: ${rel(file)}${day ? ` (Day ${dd})` : ''}`);

@@ -4,30 +4,35 @@
 
 My personal learning notebook, written daily, by topic, or however it fits. Built with [Astro Starlight](https://starlight.astro.build).
 
+## Notebooks
+
+| Notebook | Folder |
+| --- | --- |
+| Engineering Notes | `src/content/docs/engineering/` |
+| Excel Sheet Notes | `src/content/docs/excel/` |
+| Design Notes | `src/content/docs/design/` |
+| Article Notes | `src/content/docs/articles/` |
+
+Notes are numbered **Day 01, Day 02…** within each notebook (optional). A note can be Markdown, or a fully designed standalone `.html` page that keeps its own look.
+
+## Add a note
+
+```bash
+npm install                                                      # once
+npm run new -- "KV Cache" --notebook engineering --tags llms     # Markdown note with an outline
+npm run new -- ~/Documents/Design\ Notes/Colour.html --notebook design   # import an HTML note
+npm run dev                                                      # preview at http://localhost:4321
+git add -A && git commit -m "Design: day 2" && git push         # publish (site updates in ~1 min)
+```
+
+See the **How to add notes** page on the site for resources, revision questions and HTML `<meta>` options.
+
 ## Features
 
-- **Topics + Day NN**: each folder is a topic; notes can carry an optional `day` number.
-- **Resources**: attach videos, papers, docs and links in frontmatter; they show as cards on the note and on the *All resources* page.
-- **Revise**: per-note "Mark as revised" with spaced-repetition intervals (1 → 3 → 7 → 14 → 30 → 60 → 120 days), plus a Revise page with filters and a random-note button. Progress is stored per browser.
-- **Revision cards**: `<details>` blocks in a note become expandable Q&A cards.
-- Search (⌘K), dark/light mode, table of contents, prev/next, "Listen" (reads the note aloud), mobile-friendly, installable on your phone's home screen.
-
-## Write a note
-
-```bash
-npm install                                          # once
-npm run new -- "Attention" --topic llms --tags llms  # creates src/content/docs/llms/attention.md (next Day number)
-npm run new -- "Random idea" --topic misc --no-day   # no Day number
-npm run dev                                          # preview at http://localhost:4321 (live reload)
-```
-
-Then fill in the note and publish:
-
-```bash
-git add -A && git commit -m "Day 02: Attention" && git push
-```
-
-Pushing to `main` rebuilds and deploys the site automatically (GitHub Actions → GitHub Pages).
+- Home page with all four notebooks; each notebook page lists its notes by day.
+- Resources per note, collected on an *All resources* page.
+- *Revise*: "Mark as revised" with spaced repetition (1 → 3 → 7 → 14 → 30 → 60 → 120 days), stored per browser.
+- Search (⌘K), dark/light mode, "Listen" read-aloud, mobile friendly, installable on your phone.
 
 ## Layout
 
@@ -35,10 +40,11 @@ Pushing to `main` rebuilds and deploys the site automatically (GitHub Actions �
 src/content/docs/
   index.mdx                 # home page
   revise.mdx, resources.mdx # notebook pages
-  <topic>/index.md          # topic overview (title, description, optional sectionOrder)
-  <topic>/<note>.md         # notes
+  <notebook>/index.mdx      # notebook page (title, description, sectionOrder)
+  <notebook>/<note>.md|html # notes
 src/components/             # note header/footer, home lists, revise board
-scripts/new-note.mjs        # note generator
+scripts/new-note.mjs        # note generator / HTML importer
+src/lib/html-notes-loader.ts # turns .html files into notes
 ```
 
 Images: put them next to a note and reference them with `![alt](./diagram.png)`.

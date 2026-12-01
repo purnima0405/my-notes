@@ -1,0 +1,108 @@
+---
+// Lists every note in the current notebook, newest day last (like a journal).
+import { getSections, href, dayLabel, formatDate } from '../lib/notes';
+
+const { entry } = Astro.locals.starlightRoute;
+const section = (await getSections()).find((s) => s.id === entry.id);
+const notes = section?.notes ?? [];
+---
+
+<div class="notebook not-content">
+	{entry.data.description && <p class="intro">{entry.data.description}</p>}
+	{
+		notes.length === 0 ? (
+			<div class="empty">
+				<p class="serif">Nothing here yet.</p>
+				<p>
+					Add a note with <code>npm run new -- "Title" --notebook {entry.id}</code>, or drop an <code>.html</code> note into{' '}
+					<code>src/content/docs/{entry.id}/</code>.
+				</p>
+			</div>
+		) : (
+			<ol>
+				{notes.map((n) => (
+					<li>
+						<p class="meta">
+							{[dayLabel(n.data.day), formatDate(n.data.date)].filter(Boolean).join(' · ')}
+						</p>
+						<a href={href(n.id)}>{n.data.title}</a>
+						{n.data.description && <p class="desc">{n.data.description}</p>}
+						{n.data.tags.length > 0 && <p class="tags">{n.data.tags.map((t) => `#${t}`).join('  ')}</p>}
+					</li>
+				))}
+			</ol>
+		)
+	}
+</div>
+
+<style>
+	.intro {
+		margin: 0 0 1.5rem;
+		font-size: 1.1rem;
+		color: var(--sl-color-gray-2);
+	}
+	ol {
+		list-style: none;
+		margin: 0.5rem 0 0;
+		padding: 0;
+	}
+	li {
+		padding: 1.25rem 0;
+		border-top: 1px solid var(--sl-color-hairline);
+	}
+	li:last-child {
+		border-bottom: 1px solid var(--sl-color-hairline);
+	}
+	.meta {
+		margin: 0 0 0.3rem;
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--brand);
+	}
+	a {
+		font-family: var(--font-serif);
+		font-size: 1.35rem;
+		color: var(--sl-color-white);
+		text-decoration-color: var(--brand);
+		text-underline-offset: 4px;
+	}
+	a:hover {
+		color: var(--brand);
+	}
+	.desc {
+		margin: 0.35rem 0 0;
+		color: var(--sl-color-gray-2);
+		line-height: 1.6;
+	}
+	.tags {
+		margin: 0.4rem 0 0;
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		color: var(--sl-color-gray-3);
+		white-space: pre-wrap;
+	}
+	.empty {
+		margin-top: 1rem;
+		padding: 1.5rem;
+		border: 1px dashed var(--sl-color-hairline-shade);
+		border-radius: 0.75rem;
+		color: var(--sl-color-gray-2);
+	}
+	.empty .serif {
+		margin: 0 0 0.4rem;
+		font-size: 1.3rem;
+		color: var(--sl-color-white);
+	}
+	.empty p {
+		margin: 0;
+	}
+	code {
+		font-family: var(--font-mono);
+		font-size: 0.8em;
+		background: var(--sl-color-bg-inline-code, var(--sl-color-gray-6));
+		padding: 0.1em 0.35em;
+		border-radius: 0.25rem;
+	}
+</style>

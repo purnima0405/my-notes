@@ -1,0 +1,284 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="How to move a viewer's eye across a page, which grid to reach for, and the LIFT system for checking a layout.">
+<meta name="note:day" content="1">
+<meta name="note:date" content="2026-12-01">
+<meta name="note:tags" content="layout, composition, grids">
+<meta name="note:resource" content="video | The FULL 2026 Guide To Layout &amp; Composition For Designers (Satori Graphics) | https://youtu.be/PKfZ1gnVJ44">
+<title>Layout &amp; Composition</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: a designer's sketchbook — one narrow column, each idea paired with a tiny drawn diagram */
+:root{
+  --bg:#F3F4F7; --surface:#FFFFFF; --ink:#141A2E; --muted:#5B6278; --line:#D9DCE5;
+  --blue:#2F4BFF; --orange:#FF5A1F; --tint:#E7EAFF;
+  --display:"Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+  --body:"Inter", system-ui, -apple-system, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1220; --surface:#181C2E; --ink:#ECEEF6; --muted:#9AA1B8; --line:#2A3048;
+  --blue:#7C8CFF; --orange:#FF7A45; --tint:#232A4A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1220; --surface:#181C2E; --ink:#ECEEF6; --muted:#9AA1B8; --line:#2A3048;
+  --blue:#7C8CFF; --orange:#FF7A45; --tint:#232A4A; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.wrap{max-width:880px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.1}
+p{margin:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+/* hero */
+.hero{padding-block:56px 40px;display:grid;grid-template-columns:1fr auto;gap:32px;align-items:end}
+.hero h1{font-size:clamp(40px,7vw,76px);font-weight:800;letter-spacing:-.02em}
+.hero h1 .o{color:var(--orange)}
+.hero .lede{margin-top:18px;max-width:56ch;color:var(--muted);font-size:18px}
+.hero .meta{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--mono);font-size:12px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.hero svg{width:170px;height:auto}
+@media (max-width:640px){.hero{grid-template-columns:1fr}.hero svg{width:130px}}
+
+/* section */
+section{padding-block:48px;border-top:1px solid var(--line)}
+.sec-head{display:flex;flex-direction:column;gap:8px;margin-bottom:28px}
+.sec-head h2{font-size:clamp(28px,4.5vw,40px);font-weight:700;letter-spacing:-.01em}
+.sec-head p{color:var(--muted);max-width:60ch}
+
+/* levels ladder */
+.ladder{display:flex;flex-direction:column;gap:14px}
+.step{display:grid;grid-template-columns:64px 1fr 96px;gap:20px;align-items:center;background:var(--surface);
+  border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.step .n{font-family:var(--display);font-weight:800;font-size:38px;color:var(--blue);line-height:1}
+.step h3{font-size:20px;font-weight:700}
+.step p{color:var(--muted);font-size:15px;margin-top:4px}
+.step svg{width:96px;height:64px}
+.step.top{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.step.top p{color:var(--bg);opacity:.75}
+.step.top .n{color:var(--orange)}
+.beats{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.beats span{font-family:var(--mono);font-size:12px;padding:3px 9px;border-radius:999px;background:var(--orange);color:#fff}
+@media (max-width:560px){.step{grid-template-columns:44px 1fr}.step svg{display:none}.step .n{font-size:30px}}
+
+/* reasons list */
+.reasons{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.reason{padding:18px 20px;border-left:3px solid var(--blue);background:var(--surface);border-radius:0 12px 12px 0}
+.reason h3{font-size:18px;font-weight:700}
+.reason p{color:var(--muted);font-size:15px;margin-top:6px}
+
+/* grid gallery */
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.g{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.g svg{width:100%;height:auto;aspect-ratio:4/3;max-width:100%;background:var(--tint);border-radius:8px}
+.g h3{font-size:16px;font-weight:700}
+.g p{font-size:13.5px;color:var(--muted);line-height:1.5}
+.g .tip{font-family:var(--mono);font-size:11.5px;color:var(--orange);line-height:1.45}
+
+/* LIFT */
+.lift-word{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px}
+.lift-word b{font-family:var(--display);font-weight:800;font-size:clamp(56px,11vw,104px);line-height:.9;color:var(--blue)}
+.lift-word b:nth-child(3){color:var(--orange)}
+.lift{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px}
+@media (max-width:820px){.lift{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.card .letter{font-family:var(--display);font-weight:800;font-size:28px;color:var(--blue);line-height:1}
+.card h3{font-size:22px;font-weight:700}
+.card p{color:var(--muted);font-size:15px}
+.ask{margin-top:4px;padding:12px 14px;background:var(--tint);border-radius:10px;font-size:14px}
+.ask b{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);display:block;margin-bottom:4px}
+
+/* takeaway */
+.takeaway{background:var(--blue);color:#fff;border-radius:18px;padding:32px clamp(20px,4vw,40px);display:grid;gap:18px}
+.takeaway h2{font-size:clamp(26px,4vw,36px);font-weight:800}
+.takeaway ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.takeaway li{display:grid;grid-template-columns:22px 1fr;gap:10px;font-size:16px}
+.takeaway li::before{content:"→";font-weight:700;color:#FFD3C2}
+footer{margin-top:28px;color:var(--muted);font-size:13px}
+footer a{color:var(--blue)}
+a:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+
+/* svg helpers */
+.s-ink{stroke:var(--ink);fill:none}
+.f-ink{fill:var(--ink)}
+.f-blue{fill:var(--blue)}
+.s-blue{stroke:var(--blue);fill:none}
+.f-or{fill:var(--orange)}
+.s-or{stroke:var(--orange);fill:none}
+.f-mut{fill:var(--muted);opacity:.45}
+.s-mut{stroke:var(--muted);fill:none;opacity:.55}
+.step.top .f-ink{fill:var(--bg)}
+.step.top .s-ink{stroke:var(--bg)}
+</style>
+
+<div class="wrap">
+
+<header class="hero">
+  <div>
+    <div class="eyebrow">Video summary · Satori Graphics · 31 min</div>
+    <h1>Layout &amp; Composition<span class="o">.</span></h1>
+    <p class="lede">How to move a viewer's eye across a page, which grid to reach for, and a four-part system for checking whether a layout really works.</p>
+    <div class="meta">
+      <span class="chip">6 levels of flow</span>
+      <span class="chip">5 reasons for grids</span>
+      <span class="chip">13 grid types</span>
+      <span class="chip">The LIFT system</span>
+    </div>
+  </div>
+  <svg viewBox="0 0 170 220" aria-hidden="true">
+    <rect x="1" y="1" width="168" height="218" rx="6" class="s-ink" stroke-width="2"/>
+    <rect x="16" y="18" width="96" height="22" class="f-ink"/>
+    <rect x="16" y="46" width="60" height="8" class="f-mut"/>
+    <rect x="16" y="100" width="70" height="10" class="f-mut"/>
+    <rect x="16" y="116" width="50" height="6" class="f-mut"/>
+    <rect x="100" y="172" width="54" height="30" rx="4" class="f-or"/>
+    <path d="M40 60 C 40 95, 80 90, 90 125 S 110 160, 124 168" class="s-blue" stroke-width="2.5" stroke-dasharray="5 5"/>
+    <circle cx="40" cy="60" r="4" class="f-blue"/>
+  </svg>
+</header>
+
+<!-- PART 1 -->
+<section>
+  <div class="sec-head">
+    <div class="eyebrow">Part 1</div>
+    <h2>Six levels of movement &amp; flow</h2>
+    <p>Each level builds on the one before. You start by pointing the eye, and you finish by controlling how long it stays.</p>
+  </div>
+  <div class="ladder">
+    <div class="step">
+      <div class="n">1</div>
+      <div><h3>Direct the eye</h3><p>Use an arrow, a gaze or a line to send the viewer from the headline to the call to action. It's the simplest move, and it works because eyes follow direction by instinct.</p></div>
+      <svg viewBox="0 0 96 64"><rect x="6" y="6" width="34" height="10" class="f-ink"/><path d="M22 22 L66 50" class="s-blue" stroke-width="3"/><path d="M58 50 L67 51 L64 42" class="s-blue" stroke-width="3"/><rect x="70" y="46" width="20" height="12" class="f-or"/></svg>
+    </div>
+    <div class="step">
+      <div class="n">2</div>
+      <div><h3>Let hierarchy lead</h3><p>Remove the arrow. The eye reads large and bold first, then medium, then small. Visual weight draws an invisible path.</p></div>
+      <svg viewBox="0 0 96 64"><rect x="6" y="6" width="54" height="14" class="f-ink"/><rect x="6" y="28" width="36" height="8" class="f-ink" opacity=".6"/><rect x="6" y="44" width="22" height="4" class="f-mut"/><rect x="6" y="52" width="16" height="4" class="f-mut"/></svg>
+    </div>
+    <div class="step">
+      <div class="n">3</div>
+      <div><h3>Layer the paths</h3><p>Add small side loops off the main route. Viewers explore the extra detail and look for longer. Keep the side paths weaker than the main one or it turns chaotic.</p></div>
+      <svg viewBox="0 0 96 64"><path d="M10 10 C 40 20, 50 40, 86 54" class="s-blue" stroke-width="3"/><circle cx="46" cy="32" r="12" class="s-or" stroke-width="2" stroke-dasharray="3 3"/></svg>
+    </div>
+    <div class="step">
+      <div class="n">4</div>
+      <div><h3>Imply motion</h3><p>Repetition, scaling, blur and tapering patterns make a still image feel like it's moving. Think of a frozen dancer or a splash around a product.</p></div>
+      <svg viewBox="0 0 96 64"><rect x="8" y="24" width="16" height="16" class="f-blue" opacity=".2"/><rect x="26" y="22" width="18" height="18" class="f-blue" opacity=".4"/><rect x="47" y="20" width="21" height="21" class="f-blue" opacity=".7"/><rect x="66" y="17" width="26" height="26" class="f-blue"/></svg>
+    </div>
+    <div class="step">
+      <div class="n">5</div>
+      <div><h3>Disrupt the flow</h3><p>Put something bold in the path on purpose, like a square rotated 45°. The eye stops, works its way around it and pays attention again. Use it deliberately to slow people down at key points.</p></div>
+      <svg viewBox="0 0 96 64"><path d="M6 32 H90" class="s-mut" stroke-width="2" stroke-dasharray="4 4"/><rect x="36" y="20" width="24" height="24" class="f-ink" transform="rotate(45 48 32)"/><circle cx="48" cy="32" r="5" class="f-or"/></svg>
+    </div>
+    <div class="step top">
+      <div class="n">6</div>
+      <div><h3>Temporal flow</h3><p>The top level controls when the eye moves and how long it stays, like music. A fast hero image, slower detail, then calm white space around the logo. The video says almost no designers think about this.</p>
+        <div class="beats"><span>Punch</span><span>Slow</span><span>Pulse</span><span>Release</span></div></div>
+      <svg viewBox="0 0 96 64"><rect x="6" y="14" width="14" height="40" class="f-ink"/><rect x="26" y="30" width="8" height="24" class="f-ink" opacity=".7"/><rect x="38" y="34" width="8" height="20" class="f-ink" opacity=".7"/><rect x="50" y="38" width="8" height="16" class="f-ink" opacity=".7"/><rect x="72" y="48" width="18" height="6" class="f-or"/></svg>
+    </div>
+  </div>
+</section>
+
+<!-- PART 2 -->
+<section>
+  <div class="sec-head">
+    <div class="eyebrow">Part 2</div>
+    <h2>Why grids matter</h2>
+    <p>Grids go back about 1,500 years to manuscripts, but the reason to use them now is practical.</p>
+  </div>
+  <div class="reasons">
+    <div class="reason"><h3>They set hierarchy</h3><p>Stretch the important element over more columns and it wins. Six columns gives you plenty of room to play.</p></div>
+    <div class="reason"><h3>Breaking them creates impact</h3><p>Keep most elements on the grid, then let one break it. The contrast grabs attention.</p></div>
+    <div class="reason"><h3>They work everywhere</h3><p>Logos, websites, fonts, posters as well as magazines and newspapers.</p></div>
+    <div class="reason"><h3>They create white space</h3><p>Decide which cells stay empty. Subdivide columns for finer control of micro white space.</p></div>
+    <div class="reason"><h3>They guide the reader</h3><p>They keep line lengths comfortable and turn busy layouts into ordered ones.</p></div>
+  </div>
+</section>
+
+<!-- PART 3 -->
+<section>
+  <div class="sec-head">
+    <div class="eyebrow">Part 3</div>
+    <h2>13 grids at a glance</h2>
+    <p>What each grid is for, with the pro tip from the video in orange.</p>
+  </div>
+  <div class="gallery">
+    <div class="g"><svg viewBox="0 0 120 90"><g class="s-mut" stroke-width="1"><path d="M10 18H110M10 30H110M10 42H110M10 54H110M10 66H110M10 78H110"/></g><rect x="10" y="10" width="70" height="8" class="f-ink"/><rect x="10" y="24" width="100" height="6" class="f-blue" opacity=".6"/><rect x="10" y="36" width="100" height="6" class="f-blue" opacity=".6"/><rect x="10" y="48" width="80" height="6" class="f-blue" opacity=".6"/></svg>
+      <h3>Baseline</h3><p>Aligns all text to shared lines for clean rhythm.</p><p class="tip">Headings at a multiple of body leading, e.g. 28pt over 14pt.</p></div>
+    <div class="g"><svg viewBox="0 0 120 90"><g class="f-blue" opacity=".18"><rect x="8" y="8" width="23" height="74"/><rect x="35" y="8" width="23" height="74"/><rect x="62" y="8" width="23" height="74"/><rect x="89" y="8" width="23" height="74"/></g><rect x="8" y="14" width="77" height="34" class="f-blue"/><rect x="89" y="14" width="23" height="60" class="f-mut"/></svg>
+      <h3>Column</h3><p>Equal vertical columns. The workhorse of magazines and sites.</p><p class="tip">Let a feature image span three columns, text one.</p></div>
+    <div class="g"><svg viewBox="0 0 120 90"><g class="f-blue" opacity=".25"><rect x="8" y="8" width="32" height="22"/><rect x="44" y="8" width="32" height="22"/><rect x="80" y="8" width="32" height="22"/><rect x="8" y="34" width="32" height="22"/><rect x="8" y="60" width="32" height="22"/><rect x="44" y="60" width="32" height="22"/><rect x="80" y="60" width="32" height="22"/></g><rect x="44" y="34" width="68" height="22" class="f-or"/></svg>
+      <h3>Modular</h3><p>Columns and rows make modules, one per item. Common in shop pages.</p><p class="tip">Give bestsellers a double-width module.</p></div>
+    <div class="g"><svg viewBox="0 0 120 90"><rect x="28" y="8" width="64" height="74" class="f-blue" opacity=".25"/><g class="f-ink" opacity=".7"><rect x="34" y="16" width="52" height="4"/><rect x="34" y="24" width="52" height="4"/><rect x="34" y="32" width="48" height="4"/><rect x="34" y="40" width="52" height="4"/><rect x="34" y="48" width="40" height="4"/></g><rect x="98" y="16" width="14" height="4" class="f-mut"/></svg>
+      <h3>Manuscript</h3><p>One column for long reading such as books, with margins for notes.</p></div>
+    <div class="g"><svg viewBox="0 0 120 90"><rect x="8" y="8" width="104" height="36" class="f-ink"/><rect x="8" y="48" width="66" height="34" class="f-blue" opacity=".5"/><rect x="78" y="48" width="34" height="15" class="f-mut"/><rect x="78" y="67" width="34" height="15" class="f-mut"/></svg>
+      <h3>Hierarchical</h3><p>Modules sized by importance. Big blocks for headline and CTA, small ones for nav and footer.</p><p class="tip">Bright, bold headline and muted secondary items.</p></div>
+    <div class="g"><svg viewBox="0 0 120 90"><rect x="10" y="10" width="68.7" height="68.7" class="s-ink" stroke-width="1.2"/><rect x="78.7" y="10" width="31.3" height="31.3" class="s-ink" stroke-width="1.2" transform="translate(0 0)"/><path d="M78.7 78.7 A68.7 68.7 0 0 1 10 10" class="s-or" stroke-width="2"/><path d="M110 41.3 A31.3 31.3 0 0 0 78.7 10" class="s-or" stroke-width="2"/></svg>
+      <h3>Golden ratio</h3><p>About 1 : 1.618. A guide for proportions in logos such as Apple's or Twitter's.</p><p class="tip">Start with it, then adjust by eye.</p></div>
+    <div class="g"><svg viewBox="0 0 120 90"><rect x="8" y="8" width="70" height="74" class="f-blue"/><rect x="82" y="8" width="30" height="34" class="f-mut"/><rect x="82" y="46" width="30" height="36" class="f-mut"/><rect x="60" y="56" width="40" height="8" class="f-or"/></svg>
+      <h3>Asymmetric</h3><p>An uneven split. The hero gets the most space and the side columns carry the rest.</p><p class="tip">Let text overlap images slightly for depth.</p></div>
+    <div class="g"><svg viewBox="0 0 120 90"><g class="f-blue" opacity=".35"><rect x="18" y="6" width="25" height="25"/><rect x="47.5" y="6" width="25" height="25"/><rect x="18" y="34" width="25" height="25"/><rect x="77" y="34" width="25" height="25"/><rect x="18" y="62" width="25" height="25"/><rect x="47.5" y="62" width="25" height="25"/><rect x="77" y="62" width="25" height="25"/></g><rect x="77" y="6" width="25" height="25" class="f-or"/><rect x="47.5" y="34" width="25" height="25" class="f-blue"/></svg>
+      <h3>Square</h3><p>Uniform tiles, the Instagram-feed look. Clean and easy to browse.</p><p class="tip">Colour a few squares for interest.</p></div>
+    <div class="g"><svg viewBox="0 0 120 90"><g class="s-mut" stroke-width="1"><path d="M44 6V84M76 6V84M10 32H110M10 58H110"/></g><rect x="10" y="6" width="100" height="78" class="s-ink" stroke-width="1.2"/><circle cx="76" cy="32" r="8" class="f-or"/></svg>
+      <h3>Rule of thirds</h3><p>A 3×3 grid. Put key elements on the crossing points.</p><p class="tip">Sit the subject slightly off for tension.</p></div>
+    <div class="g"><svg viewBox="0 0 120 90"><g class="f-blue" opacity=".3"><rect x="8" y="8" width="32" height="74"/><rect x="44" y="8" width="32" height="74"/></g><g class="f-or" opacity=".85"><rect x="80" y="8" width="14" height="14"/><rect x="98" y="8" width="14" height="14"/><rect x="80" y="26" width="14" height="14"/><rect x="98" y="26" width="14" height="14"/></g><rect x="80" y="46" width="32" height="36" class="f-mut"/></svg>
+      <h3>Compound</h3><p>Two grids mixed, such as columns for listings and modules for details.</p><p class="tip">Combining grids doesn't mean cramming them full. Keep space to breathe.</p></div>
+    <div class="g"><svg viewBox="0 0 120 90"><path d="M60 14 L92 32 L60 50 L28 32 Z" class="f-blue"/><path d="M28 32 L60 50 L60 80 L28 62 Z" class="f-blue" opacity=".55"/><path d="M92 32 L60 50 L60 80 L92 62 Z" class="f-ink" opacity=".55"/></svg>
+      <h3>Isometric</h3><p>Lines at 30° for a 3D look, used for buildings and infographics.</p><p class="tip">Light tops, dark undersides.</p></div>
+    <div class="g"><svg viewBox="0 0 120 90"><circle cx="60" cy="45" r="36" class="s-mut" stroke-width="1"/><circle cx="60" cy="45" r="22" class="s-mut" stroke-width="1"/><circle cx="48" cy="45" r="16" class="f-blue"/><circle cx="72" cy="45" r="16" class="f-or" opacity=".85"/></svg>
+      <h3>Circular</h3><p>Gives balance and symmetry to round, organic logos.</p><p class="tip">Use the shapes in the gaps too.</p></div>
+    <div class="g"><svg viewBox="0 0 120 90"><g class="s-mut" stroke-width="1"><path d="M10 80 L40 10 L70 80 L100 10 M25 45 H85 M10 80 H110"/></g><path d="M40 10 L70 80 L10 80 Z" class="f-blue" opacity=".4"/><circle cx="70" cy="80" r="5" class="f-or"/><circle cx="40" cy="10" r="5" class="f-or"/></svg>
+      <h3>Triangular</h3><p>Geometric and dynamic, for packaging and modern layouts.</p><p class="tip">Run gradients or foil along the angles.</p></div>
+  </div>
+</section>
+
+<!-- PART 4 -->
+<section>
+  <div class="sec-head">
+    <div class="eyebrow">Part 4 · Advanced</div>
+    <h2>The LIFT system</h2>
+    <p>Four checks to run on any layout before you call it finished.</p>
+  </div>
+  <div class="lift-word" aria-hidden="true"><b>L</b><b>I</b><b>F</b><b>T</b></div>
+  <div class="lift">
+    <div class="card">
+      <div class="letter">L</div><h3>Leverage point</h3>
+      <p>The one thing that grabs the eye first. In the video's Nike example it's the model, made dominant through contrast, scale and isolation.</p>
+      <div class="ask"><b>Ask</b>What is the single most important thing here? Make it dominate, and push back anything that competes with it.</div>
+    </div>
+    <div class="card">
+      <div class="letter">I</div><h3>Internal rhythm</h3>
+      <p>The planned route from that first point onward. Consistent spacing builds trust, and one well-placed surprise wakes the viewer up again.</p>
+      <div class="ask"><b>Ask</b>Does the eye move smoothly or jump around? Are related items grouped? Fast rhythm for skimming, slow for dense content.</div>
+    </div>
+    <div class="card">
+      <div class="letter">F</div><h3>Friction &amp; flow</h3>
+      <p>Deliberate discomfort, like tight leading, a scribble or a cropped word, set beside calm zones that are easy to read. Good friction catches the eye. Bad friction loses the message.</p>
+      <div class="ask"><b>Rule</b>Friction is seasoning. A little adds flavour and too much ruins the dish.</div>
+    </div>
+    <div class="card">
+      <div class="letter">T</div><h3>Transferability</h3>
+      <p>A design has to hold up at every size and on every platform. If it only works in one perfect setting, it isn't a solution yet.</p>
+      <div class="ask"><b>Test</b>Shrink it to a thumbnail, put it on dark and light backgrounds, and try it on mobile, in print and in motion.</div>
+    </div>
+  </div>
+</section>
+
+<div class="takeaway">
+  <h2>Remember this</h2>
+  <ul>
+    <li>Guide the eye with hierarchy before you reach for arrows.</li>
+    <li>Plan the timing as well as the path: punch, slow, pulse, release.</li>
+    <li>Follow the grid, then break it once, on purpose.</li>
+    <li>Every layout needs one clear leverage point.</li>
+    <li>Use friction for emphasis and flow for ease.</li>
+    <li>If it doesn't survive at thumbnail size, keep working on it.</li>
+  </ul>
+</div>
+
+<footer>Summary of “The FULL 2026 Guide To Layout &amp; Composition For Designers!” by Satori Graphics. <a href="https://youtu.be/PKfZ1gnVJ44" target="_blank" rel="noopener">Watch the video</a></footer>
+</div>
+
+</html>

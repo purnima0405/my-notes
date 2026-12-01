@@ -1,115 +1,160 @@
 ---
 import Default from '@astrojs/starlight/components/PageTitle.astro';
-import { dayLabel, formatDate, readingMinutes } from '../lib/notes';
+import { formatDate, readingMinutes } from '../lib/notes';
 
 const { entry } = Astro.locals.starlightRoute;
-const isNote = entry.id.includes('/');
-const { day, date, tags } = entry.data;
+const isNote = entry.id.includes('/') && entry.data.sidebar?.order !== 0;
+const isHtml = !!entry.data.htmlSrc;
+const { date, tags } = entry.data;
 const minutes = readingMinutes(entry.body);
 ---
 
-{isNote && dayLabel(day) && <p class="note-kicker">{dayLabel(day)}</p>}
-<Default />
+{
+	isHtml || entry.data.template === 'splash' ? (
+		<h1 id="_top" class="sr-only">{entry.data.title}</h1>
+	) : (
+		<Default />
+	)
+}
 {
 	isNote && (
-		<div class="note-meta">
-			{date && <time datetime={date.toISOString()}>{formatDate(date)}</time>}
-			<span>{minutes} min read</span>
+		<div class:list={['note-meta', { compact: isHtml }]}>
 			<button type="button" class="listen" data-listen aria-pressed="false">
-				<span class="listen-icon" aria-hidden="true">🔊</span>
+				<span class="play" aria-hidden="true">
+					<svg viewBox="0 0 16 16" width="10" height="10" data-icon-play>
+						<path d="M4 2.5v11l9-5.5z" fill="currentColor" />
+					</svg>
+					<svg viewBox="0 0 16 16" width="10" height="10" data-icon-stop hidden>
+						<rect x="3" y="3" width="10" height="10" rx="1" fill="currentColor" />
+					</svg>
+				</span>
 				<span data-listen-label>Listen</span>
+				<span class="dot" aria-hidden="true">·</span>
+				<span class="mins">{minutes} min</span>
 			</button>
-			{tags.length > 0 && (
-				<ul class="tags" aria-label="Tags">
-					{tags.map((t) => (
-						<li>#{t}</li>
-					))}
-				</ul>
-			)}
+			{date && <time datetime={date.toISOString()}>{formatDate(date)}</time>}
+			{tags.map((t) => (
+				<span class="tag">#{t}</span>
+			))}
 		</div>
 	)
 }
 
 <script>
-	// Read the note aloud with the browser's built-in speech engine (works offline, on phones too).
+	// "Listen": read the note aloud with the browser's built-in speech engine.
 	const btn = document.querySelector<HTMLButtonElement>('[data-listen]');
 	const label = btn?.querySelector('[data-listen-label]');
 	if (btn && label && 'speechSynthesis' in window) {
 		const synth = window.speechSynthesis;
-		const stop = () => {
-			synth.cancel();
-			btn.setAttribute('aria-pressed', 'false');
-			label.textContent = 'Listen';
+		const setPlaying = (on: boolean) => {
+			btn.setAttribute('aria-pressed', String(on));
+			label.textContent = on ? 'Stop' : 'Listen';
+			btn.querySelector<SVGElement>('[data-icon-play]')!.toggleAttribute('hidden', on);
+			btn.querySelector<SVGElement>('[data-icon-stop]')!.toggleAttribute('hidden', !on);
+		};
+		const textToRead = () => {
+			const frame = document.querySelector<HTMLIFrameElement>('.html-note iframe');
+			const root = frame?.contentDocument?.body ?? document.querySelector('.sl-markdown-content');
+			if (!root) return '';
+			const clone = root.cloneNode(true) as HTMLElement;
+			clone.querySelectorAll('pre, .expressive-code, script, style, svg, .sr-only').forEach((n) => n.remove());
+			return (document.querySelector('h1')?.textContent ?? '') + '. ' + (clone.innerText || clone.textContent || '');
 		};
 		btn.addEventListener('click', () => {
-			if (synth.speaking) return stop();
-			const content = document.querySelector('.sl-markdown-content');
-			if (!content) return;
-			const clone = content.cloneNode(true) as HTMLElement;
-			clone.querySelectorAll('pre, .expressive-code, script, style').forEach((n) => n.remove());
-			const utter = new SpeechSynthesisUtterance(
-				(document.querySelector('h1')?.textContent ?? '') + '. ' + clone.innerText,
-			);
+			if (synth.speaking) {
+				synth.cancel();
+				return setPlaying(false);
+			}
+			const utter = new SpeechSynthesisUtterance(textToRead());
 			utter.rate = 1.05;
-			utter.onend = stop;
+			utter.onend = () => setPlaying(false);
 			synth.speak(utter);
-			btn.setAttribute('aria-pressed', 'true');
-			label.textContent = 'Stop';
+			setPlaying(true);
 		});
 		window.addEventListener('pagehide', () => synth.cancel());
 	} else if (btn) {
 		btn.hidden = true;
 	}
+
+	// Standalone HTML notes: load into the frame, match the site theme, and grow to full height.
+	const holder = document.querySelector<HTMLElement>('.html-note');
+	const frame = holder?.querySelector('iframe');
+	if (holder && frame) {
+		const base = (import.meta.env.BASE_URL as string).replace(/\/?$/, '/');
+		frame.src = base + holder.dataset.src;
+		const fit = () => {
+			const doc = frame.contentDocument;
+			if (doc?.documentElement) frame.style.height = doc.documentElement.scrollHeight + 'px';
+		};
+		const syncTheme = () => {
+			const doc = frame.contentDocument;
+			if (doc?.documentElement) doc.documentElement.dataset.theme = document.documentElement.dataset.theme;
+		};
+		frame.addEventListener('load', () => {
+			const doc = frame.contentDocument;
+			if (!doc) return;
+			syncTheme();
+			// Links inside the note open in a new tab (keeps the site around the note).
+			doc.querySelectorAll('a[href]').forEach((a) => {
+				if (!a.getAttribute('href')!.startsWith('#')) a.setAttribute('target', '_blank');
+			});
+			new ResizeObserver(fit).observe(doc.documentElement);
+			fit();
+			setTimeout(fit, 500);
+		});
+		new MutationObserver(syncTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+		window.addEventListener('resize', fit);
+	}
 </script>
 
 <style>
-	.note-kicker {
-		margin: 1rem 0 -0.75rem;
-		font-size: var(--sl-text-sm);
-		font-weight: 600;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		color: var(--sl-color-accent-high);
-	}
 	.note-meta {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.5rem 1rem;
-		margin-top: 0.75rem;
+		gap: 0.5rem 0.9rem;
+		margin-top: 1.1rem;
 		font-size: var(--sl-text-sm);
 		color: var(--sl-color-gray-3);
+	}
+	.note-meta.compact {
+		margin-top: 0;
 	}
 	.listen {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.35rem;
-		padding: 0.15rem 0.6rem;
-		border: 1px solid var(--sl-color-gray-5);
+		gap: 0.55rem;
+		padding: 0.3rem 1rem 0.3rem 0.3rem;
+		border: 1px solid var(--sl-color-hairline-shade);
 		border-radius: 999px;
 		background: transparent;
-		color: inherit;
-		font: inherit;
+		color: var(--sl-color-white);
+		font: 500 0.875rem var(--font-sans);
 		cursor: pointer;
 	}
-	.listen:hover,
-	.listen[aria-pressed='true'] {
-		border-color: var(--sl-color-accent);
-		color: var(--sl-color-white);
+	.listen:hover {
+		border-color: var(--brand);
 	}
-	.tags {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.35rem;
-		list-style: none;
-		margin: 0;
-		padding: 0;
+	.play {
+		display: grid;
+		place-items: center;
+		width: 1.9rem;
+		height: 1.9rem;
+		border-radius: 50%;
+		background: var(--brand-solid);
+		color: var(--on-solid);
 	}
-	.tags li {
-		margin: 0;
-		padding: 0.05rem 0.5rem;
-		border-radius: 999px;
-		background: var(--sl-color-accent-low);
-		color: var(--sl-color-accent-high);
+	.play svg[hidden] {
+		display: none;
+	}
+	.dot,
+	.mins {
+		color: var(--sl-color-gray-3);
+		font-weight: 400;
+	}
+	.tag {
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		color: var(--brand);
 	}
 </style>

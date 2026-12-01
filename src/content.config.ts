@@ -1,29 +1,31 @@
 import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
-import { docsLoader } from '@astrojs/starlight/loaders';
 import { docsSchema } from '@astrojs/starlight/schema';
+import { notesLoader } from './lib/html-notes-loader';
 
 const resource = z.object({
 	title: z.string(),
 	url: z.string(),
 	/** video | article | paper | docs | course | repo | book | other */
-	type: z.enum(['video', 'article', 'paper', 'docs', 'course', 'repo', 'book', 'other']).default('article'),
+	type: z.enum(['video', 'article', 'paper', 'docs', 'course', 'repo', 'book', 'other']).catch('other').default('article'),
 	note: z.string().optional(),
 });
 
 export const collections = {
 	docs: defineCollection({
-		loader: docsLoader(),
+		loader: notesLoader(),
 		schema: docsSchema({
 			extend: z.object({
-				/** Optional "Day N" number. */
+				/** Optional "Day N" number (counted per notebook). */
 				day: z.number().int().positive().optional(),
 				/** Date you learned / wrote it. */
 				date: z.coerce.date().optional(),
 				tags: z.array(z.string()).default([]),
 				resources: z.array(resource).default([]),
-				/** Only used on a section's index.md to order sections in the sidebar. */
+				/** Only used on a notebook's index page to order notebooks. */
 				sectionOrder: z.number().optional(),
+				/** Set automatically for standalone .html notes. */
+				htmlSrc: z.string().optional(),
 			}),
 		}),
 	}),

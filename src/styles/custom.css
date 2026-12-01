@@ -1,31 +1,196 @@
-/* Accent colours (red, matching the MN icon). */
+/* ── Theme: warm paper, serif headings, orange-red accent ─────────────── */
 :root {
-	--sl-color-accent-low: #3b0d0d;
-	--sl-color-accent: #ef4444;
-	--sl-color-accent-high: #fecaca;
-	--sl-content-width: 48rem;
+	--font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+	--font-serif: 'Newsreader Variable', Georgia, serif;
+	--font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+	--sl-font: var(--font-sans);
+	--sl-font-mono: var(--font-mono);
+	--sl-content-width: 46rem;
+
+	/* dark (default) */
+	--brand: #ff8a5c;
+	--brand-solid: #ff6f40;
+	--brand-solid-hover: #ff9a72;
+	--on-solid: #12100d;
+	--sl-color-accent-low: #2b0f09;
+	--sl-color-accent: #e0522b;
+	--sl-color-accent-high: #ffb399;
+	--sl-color-text-accent: #ff8a5c;
+	--sl-color-white: #f6f1e7;
+	--sl-color-gray-1: #e4dccb;
+	--sl-color-gray-2: #c9bfaa;
+	--sl-color-gray-3: #9c9280;
+	--sl-color-gray-4: #736b5d;
+	--sl-color-gray-5: #3d372f;
+	--sl-color-gray-6: #27231e;
+	--sl-color-gray-7: #1b1814;
+	--sl-color-black: #12100d;
+	--sl-color-bg: #12100d;
+	--sl-color-bg-nav: #12100d;
+	--sl-color-bg-sidebar: #171410;
+	--sl-color-hairline: #2a251f;
+	--sl-color-hairline-light: #2a251f;
+	--sl-color-hairline-shade: #0b0a08;
+	--active-bg: rgba(224, 82, 43, 0.16);
 }
 :root[data-theme='light'] {
-	--sl-color-accent-low: #fee2e2;
-	--sl-color-accent: #dc2626;
-	--sl-color-accent-high: #7f1d1d;
+	--brand: #bf3410;
+	--brand-solid: #bf3410;
+	--brand-solid-hover: #9a2a0f;
+	--on-solid: #fff;
+	--sl-color-accent-low: #ffc2ab;
+	--sl-color-accent: #bf3410;
+	--sl-color-accent-high: #4f1a10;
+	--sl-color-text-accent: #bf3410;
+	--sl-color-white: #1b1814;
+	--sl-color-gray-1: #27231e;
+	--sl-color-gray-2: #3d372f;
+	--sl-color-gray-3: #564f44;
+	--sl-color-gray-4: #736b5d;
+	--sl-color-gray-5: #c9bfaa;
+	--sl-color-gray-6: #e4dccb;
+	--sl-color-gray-7: #f1ebdf;
+	--sl-color-black: #fff;
+	--sl-color-bg: #f6f1e7;
+	--sl-color-bg-nav: #f6f1e7;
+	--sl-color-bg-sidebar: #f1ebdf;
+	--sl-color-hairline: #e0d7c4;
+	--sl-color-hairline-light: #e0d7c4;
+	--sl-color-hairline-shade: #c9bfaa;
+	--sl-color-bg-inline-code: #ebe3d3;
+	--active-bg: rgba(191, 52, 16, 0.13);
 }
 
-/* Comfortable reading on phones and tablets. */
+/* ── Header ───────────────────────────────────────────────────────────── */
+.site-title {
+	font-family: var(--font-mono);
+	font-size: 0.95rem;
+	font-weight: 500;
+	color: var(--brand);
+	gap: 0.85rem;
+}
+.site-title img {
+	height: 2.1rem;
+	width: auto;
+}
+site-search button[data-open-modal] {
+	background: var(--sl-color-bg);
+	border-color: var(--sl-color-hairline-shade);
+	border-radius: 0.5rem;
+}
+
+/* ── Sidebar ──────────────────────────────────────────────────────────── */
+nav.sidebar .group-label .large {
+	font-family: var(--font-mono);
+	font-size: 0.72rem;
+	font-weight: 500;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--sl-color-gray-3);
+}
+nav.sidebar a {
+	color: var(--sl-color-gray-2);
+	font-size: 0.875rem;
+	border-radius: 0.4rem;
+}
+nav.sidebar a:hover {
+	color: var(--sl-color-white);
+}
+nav.sidebar a[aria-current='page'],
+nav.sidebar a[aria-current='page']:hover,
+nav.sidebar a[aria-current='page']:focus {
+	background: var(--active-bg);
+	color: var(--brand);
+	font-weight: 600;
+	box-shadow: inset 3px 0 0 var(--brand);
+}
+
+/* ── Headings & prose ─────────────────────────────────────────────────── */
+h1#_top,
+.sl-markdown-content :is(h1, h2, h3, h4),
+.right-sidebar h2,
+.serif {
+	font-family: var(--font-serif);
+	font-weight: 500;
+	letter-spacing: -0.01em;
+}
+h1#_top {
+	font-size: clamp(2.2rem, 5vw, 2.75rem);
+	line-height: 1.1;
+}
+.sl-markdown-content h2 {
+	font-size: clamp(1.75rem, 4vw, 2.25rem);
+	line-height: 1.15;
+}
+.sl-markdown-content h3 {
+	font-size: 1.4rem;
+}
 .sl-markdown-content {
 	line-height: 1.75;
+	color: var(--sl-color-gray-1);
+}
+.sl-markdown-content a:not(.not-content a) {
+	color: var(--brand);
+	text-underline-offset: 3px;
 }
 .sl-markdown-content img {
 	border-radius: 0.5rem;
+	border: 1px solid var(--sl-color-hairline);
+}
+.content-panel + .content-panel {
+	border-top-color: var(--sl-color-hairline);
+}
+.right-sidebar a[aria-current='true'] {
+	color: var(--brand);
 }
 
-/* <details> blocks become flip-style revision cards. */
-.sl-markdown-content details {
-	border: 1px solid var(--sl-color-gray-5);
-	border-left: 3px solid var(--sl-color-accent);
-	border-radius: 0.5rem;
+/* Footer prev / next cards */
+.pagination-links a {
+	background: transparent;
+	border-color: var(--sl-color-hairline);
+	box-shadow: none;
+	border-radius: 0.6rem;
+}
+.pagination-links a:hover {
+	border-color: var(--brand);
+}
+.pagination-links .link-title {
+	font-family: var(--font-serif);
+	color: var(--sl-color-white);
+}
+
+/* Buttons */
+.btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
 	padding: 0.6rem 1rem;
-	background: var(--sl-color-bg-nav);
+	border: 0;
+	border-radius: 0.4rem;
+	background: var(--brand-solid);
+	color: var(--on-solid);
+	font: 500 0.95rem var(--font-sans);
+	text-decoration: none;
+	cursor: pointer;
+}
+.btn:hover {
+	background: var(--brand-solid-hover);
+	color: var(--on-solid);
+}
+.eyebrow {
+	font-family: var(--font-mono);
+	font-size: 0.72rem;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--brand);
+}
+
+/* <details> → expandable revision questions */
+.sl-markdown-content details {
+	border: 1px solid var(--sl-color-hairline);
+	border-left: 3px solid var(--brand);
+	border-radius: 0 0.5rem 0.5rem 0;
+	padding: 0.65rem 1rem;
 }
 .sl-markdown-content details + details {
 	margin-top: 0.6rem;
@@ -35,11 +200,56 @@
 	font-weight: 600;
 	color: var(--sl-color-white);
 }
-.sl-markdown-content details[open] summary {
-	margin-bottom: 0.5rem;
+
+/* ── Standalone HTML notes ────────────────────────────────────────────── */
+.main-pane:has(.html-note) {
+	--sl-content-width: 60rem;
+}
+.html-note iframe {
+	display: block;
+	width: 100%;
+	min-height: 70vh;
+	border: 1px solid var(--sl-color-hairline);
+	border-radius: 0.75rem;
+	background: transparent;
+}
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
 }
 
-/* Splash (home) hero spacing. */
-.hero {
-	padding-bottom: 1rem;
+/* Home: no title bar strip above the hero */
+[data-has-hero] .content-panel:first-child,
+.main-pane:has(.home) .content-panel:first-child {
+	border-bottom: 0;
+	padding-bottom: 0;
+}
+
+/* Sidebar: flat list under each uppercase label, like the reference */
+nav.sidebar ul ul li {
+	margin-inline-start: 0;
+	border-inline-start: 0;
+	padding-inline-start: 0;
+}
+nav.sidebar a {
+	padding: 0.45em 0.75rem;
+}
+nav.sidebar .top-level > li + li {
+	margin-top: 1.25rem;
+}
+nav.sidebar summary {
+	padding-inline: 0.75rem;
+}
+@media (max-width: 50rem) {
+	.html-note {
+		margin-inline: calc(-1 * var(--sl-content-pad-x, 1rem));
+	}
+	.html-note iframe {
+		border-inline: 0;
+		border-radius: 0;
+	}
 }

@@ -8,7 +8,7 @@ const tags = [...new Set(notes.flatMap((n) => n.data.tags))].sort();
 
 <div class="board not-content">
 	<div class="controls">
-		<button type="button" data-random class="primary">🎲 Revise a random note</button>
+		<button type="button" data-random class="btn">Revise a random note</button>
 		<label>
 			Show
 			<select data-filter>
@@ -38,7 +38,7 @@ const tags = [...new Set(notes.flatMap((n) => n.data.tags))].sort();
 			))
 		}
 	</ul>
-	<p class="empty" data-empty hidden>🎉 Nothing due. Come back later, or pick “All notes”.</p>
+	<p class="empty" data-empty hidden>Nothing due. Come back later, or pick “All notes”.</p>
 	<p class="hint">
 		Revision progress is saved in this browser only, so each device (phone, laptop) keeps its own schedule. Intervals grow
 		1 → 3 → 7 → 14 → 30 → 60 → 120 days each time you mark a note as revised.
@@ -110,16 +110,6 @@ const tags = [...new Set(notes.flatMap((n) => n.data.tags))].sort();
 		justify-content: space-between;
 		margin-bottom: 1.25rem;
 	}
-	.primary {
-		padding: 0.6rem 1.1rem;
-		border: 0;
-		border-radius: 0.5rem;
-		background: var(--sl-color-accent);
-		color: var(--sl-color-black);
-		font: inherit;
-		font-weight: 600;
-		cursor: pointer;
-	}
 	label {
 		display: flex;
 		gap: 0.5rem;
@@ -130,8 +120,8 @@ const tags = [...new Set(notes.flatMap((n) => n.data.tags))].sort();
 	select {
 		padding: 0.4rem 0.5rem;
 		border-radius: 0.4rem;
-		border: 1px solid var(--sl-color-gray-5);
-		background: var(--sl-color-bg-nav);
+		border: 1px solid var(--sl-color-hairline);
+		background: transparent;
 		color: var(--sl-color-white);
 		font: inherit;
 		max-width: 60vw;
@@ -149,9 +139,9 @@ const tags = [...new Set(notes.flatMap((n) => n.data.tags))].sort();
 		justify-content: space-between;
 		gap: 1rem;
 		padding: 0.7rem 1rem;
-		border: 1px solid var(--sl-color-gray-5);
+		border: 1px solid var(--sl-color-hairline);
 		border-radius: 0.6rem;
-		background: var(--sl-color-bg-nav);
+		background: transparent;
 	}
 	li[hidden] {
 		display: none;
@@ -163,11 +153,14 @@ const tags = [...new Set(notes.flatMap((n) => n.data.tags))].sort();
 		min-width: 0;
 	}
 	.title {
+		font-family: var(--font-serif);
+		font-size: 1.15rem;
 		color: var(--sl-color-white);
-		font-weight: 600;
 	}
 	.day {
-		color: var(--sl-color-accent-high);
+		font-family: var(--font-mono);
+		font-size: 0.72rem !important;
+		color: var(--brand);
 		font-size: var(--sl-text-sm);
 		margin-right: 0.5rem;
 	}
@@ -184,8 +177,8 @@ const tags = [...new Set(notes.flatMap((n) => n.data.tags))].sort();
 		color: var(--sl-color-gray-2);
 	}
 	li.due .status {
-		background: var(--sl-color-accent-low);
-		color: var(--sl-color-accent-high);
+		background: var(--active-bg);
+		color: var(--brand);
 		font-weight: 600;
 	}
 	li.ok .status {
