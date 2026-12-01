@@ -3,11 +3,11 @@
  * Create a Markdown note, or import a standalone HTML note.
  *
  *   npm run new -- "KV Cache" --notebook engineering --tags llms,inference
- *   npm run new -- "VLOOKUP vs XLOOKUP" --notebook excel
+ *   npm run new -- "My first note" --notebook electric-sheep
  *   npm run new -- ~/Documents/Design\ Notes/Colour.html --notebook design
  *   npm run new -- "Random thought" --notebook articles --no-day
  *
- * --notebook  engineering | excel | design | articles (or any folder in src/content/docs)
+ * --notebook  engineering | electric-sheep | design | articles (or any folder in src/content/docs)
  * --tags      comma-separated tags
  * --no-day    don't number it "Day NN"
  */
@@ -24,7 +24,7 @@ const flag = (...names) => {
 const input = args.find((a, i) => !a.startsWith('--') && !args[i - 1]?.match(/^--(notebook|topic|tags)$/));
 const notebook = flag('notebook', 'topic');
 if (!input || !notebook) {
-	console.error('Usage: npm run new -- "Note title" --notebook <engineering|excel|design|articles> [--tags a,b] [--no-day]');
+	console.error('Usage: npm run new -- "Note title" --notebook <engineering|electric-sheep|design|articles> [--tags a,b] [--no-day]');
 	console.error('       npm run new -- path/to/note.html --notebook design');
 	process.exit(1);
 }

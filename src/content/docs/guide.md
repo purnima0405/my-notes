@@ -3,7 +3,7 @@ title: How to add notes
 description: Adding Markdown or HTML notes to any notebook.
 ---
 
-There are four notebooks: **Engineering**, **Excel Sheet**, **Design** and **Article** notes. Each is a folder in `src/content/docs/`. Anything you put in a folder shows up in the sidebar, on the home page, on the notebook's page and in search automatically.
+There are four notebooks: **Engineering**, **Electric Sheep**, **Design** and **Article** notes. Each is a folder in `src/content/docs/`. Anything you put in a folder shows up in the sidebar, on the home page, on the notebook's page and in search automatically.
 
 ## Option 1: a Markdown note
 

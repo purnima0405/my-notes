@@ -9,7 +9,7 @@ My personal learning notebook, written daily, by topic, or however it fits. Buil
 | Notebook | Folder |
 | --- | --- |
 | Engineering Notes | `src/content/docs/engineering/` |
-| Excel Sheet Notes | `src/content/docs/excel/` |
+| Electric Sheep Notes | `src/content/docs/electric-sheep/` |
 | Design Notes | `src/content/docs/design/` |
 | Article Notes | `src/content/docs/articles/` |
 
