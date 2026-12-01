@@ -1,119 +1,95 @@
 ---
-import { getSections, getNotes, href, dayLabel } from '../lib/notes';
+import { getSections, getNotes, href, dayLabel, formatDate, sectionOf } from '../lib/notes';
 
 const sections = await getSections();
 const notes = await getNotes();
-const latest = [...notes].sort((a, b) => (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0))[0];
+const titleOf = Object.fromEntries(sections.map((s) => [s.id, s.shortTitle]));
+const recent = [...notes]
+	.sort((a, b) => (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0))
+	.slice(0, 6);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const total = notes.length;
 ---
 
 <div class="home not-content">
 	<header class="hero">
-		<div>
-			<p class="eyebrow">Learning in public, one day at a time</p>
-			<h1>
-				Everything I learn,<br /><em>written down daily.</em>
-			</h1>
-			<p class="lede">
-				Notes on engineering, Electric Sheep, design and the articles I read: what I understood that day and the resources I
-				learned it from. Kept here so I can come back and revise.
-			</p>
-			<div class="actions">
-				{
-					latest && (
-						<a class="btn" href={href(latest.id)}>
-							Latest: {latest.data.title}
-						</a>
-					)
-				}
-				<a class="link" href={`${base}/revise/`}>Revise →</a>
-			</div>
-		</div>
-		<svg class="art" viewBox="0 0 240 170" aria-hidden="true">
+		<p class="eyebrow">Learning, one day at a time</p>
+		<h1>Everything I learn<span class="dot">.</span></h1>
+		<p class="lede">
+			Engineering, Electric Sheep, design and the articles I read: what I understood each day and where I learned it,
+			kept so I can come back and revise.
+		</p>
+		<div class="actions">
 			{
-				sections.slice(0, 4).map((s, i) => (
-					<g transform={`translate(${12 + i * 18} ${12 + i * 30})`}>
-						<rect width="190" height="54" rx="6" class={i === 2 ? 'card on' : 'card'} />
-						<circle cx="18" cy="18" r="4" class={i === 2 ? 'dot on' : 'dot'} />
-						<text x="30" y="22">
-							{s.id}
-						</text>
-						<rect x="14" y="34" width={60 + ((i * 37) % 70)} height="4" rx="2" class="line" />
-					</g>
-				))
+				recent[0] && (
+					<a class="btn" href={href(recent[0].id)}>
+						Read the latest note
+					</a>
+				)
 			}
-		</svg>
+			<a class="ghost" href={`${base}/revise/`}>Revise</a>
+			<span class="total">{total} {total === 1 ? 'note' : 'notes'} so far</span>
+		</div>
 	</header>
 
-	<section class="notebooks">
+	<section class="bento" aria-label="Notebooks">
 		{
 			sections.map((s, i) => (
-				<a class="notebook" href={href(s.id)}>
-					<span class="num">{String(i + 1).padStart(2, '0')}</span>
-					<span class="title">{s.title}</span>
+				<a class={`tile tile-${(i % 4) + 1}`} href={href(s.id)}>
+					<span class="n">{String(i + 1).padStart(2, '0')}</span>
+					<span class="name">{s.shortTitle}</span>
 					{s.description && <span class="desc">{s.description}</span>}
 					<span class="count">
 						{s.notes.length} {s.notes.length === 1 ? 'note' : 'notes'}
+						{s.notes.length > 0 && <> → {dayLabel(s.notes.at(-1)?.data.day) ?? 'open'}</>}
 					</span>
 				</a>
 			))
 		}
 	</section>
 
-	<section class="lists">
-		{
-			sections.map((s) => (
-				<div class="list">
-					<h2>
-						<a href={href(s.id)}>{s.title}</a>
-					</h2>
-					{s.notes.length === 0 ? (
-						<p class="none">No notes yet.</p>
-					) : (
-						<ul>
-							{s.notes.map((n) => (
-								<li>
-									{dayLabel(n.data.day) && <span class="day">{dayLabel(n.data.day)}</span>}
-									<a href={href(n.id)}>{n.data.title}</a>
-									{n.data.description && <p>{n.data.description}</p>}
-								</li>
-							))}
-						</ul>
-					)}
+	{
+		recent.length > 0 && (
+			<section class="recent">
+				<h2>Recent notes</h2>
+				<div class="cards">
+					{recent.map((n) => (
+						<a class="card" href={href(n.id)}>
+							<span class="k">{[titleOf[sectionOf(n) ?? ''], dayLabel(n.data.day)].filter(Boolean).join(' · ')}</span>
+							<span class="t">{n.data.title}</span>
+							{n.data.description && <span class="d">{n.data.description}</span>}
+							{n.data.date && <span class="when">{formatDate(n.data.date)}</span>}
+						</a>
+					))}
 				</div>
-			))
-		}
-	</section>
+			</section>
+		)
+	}
 </div>
 
 <style>
 	.home {
-		max-width: 60rem;
+		max-width: 62rem;
 		margin: 0 auto;
 	}
 	.hero {
-		display: grid;
-		grid-template-columns: 1.4fr 1fr;
-		gap: 2rem;
-		align-items: center;
-		padding: 1rem 0 3rem;
-		border-bottom: 1px solid var(--sl-color-hairline);
+		padding: 1.5rem 0 2rem;
 	}
 	h1 {
-		margin: 0.9rem 0 0;
-		font-family: var(--font-serif);
-		font-weight: 500;
-		font-size: clamp(2.4rem, 6vw, 3.4rem);
-		line-height: 1.08;
-		letter-spacing: -0.02em;
+		margin: 0.5rem 0 0;
+		font-family: var(--font-display);
+		font-weight: 800;
+		font-size: clamp(2.6rem, 7.5vw, 4.4rem);
+		line-height: 0.98;
+		letter-spacing: -0.03em;
 		color: var(--sl-color-white);
 	}
-	h1 em {
-		color: var(--brand);
+	.dot {
+		color: var(--clay);
 	}
 	.lede {
-		margin: 1.25rem 0 0;
-		max-width: 34rem;
+		margin: 1.1rem 0 0;
+		max-width: 36rem;
 		font-size: 1.05rem;
 		line-height: 1.65;
 		color: var(--sl-color-gray-2);
@@ -122,145 +98,159 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 1.25rem;
-		margin-top: 1.75rem;
+		gap: 0.75rem 1rem;
+		margin-top: 1.5rem;
 	}
-	.link {
-		color: var(--brand);
+	.ghost {
+		padding: 0.55rem 1.05rem;
+		border: 1px solid var(--sl-color-hairline-shade);
+		border-radius: 999px;
+		color: var(--sl-color-white);
 		font-weight: 500;
+		font-size: 0.9rem;
 		text-decoration: none;
 	}
-	.art {
-		width: 100%;
-		max-width: 300px;
-		justify-self: end;
+	.ghost:hover {
+		border-color: var(--brand-solid);
 	}
-	.art .card {
-		fill: var(--sl-color-bg);
-		stroke: var(--sl-color-hairline-shade);
-	}
-	.art .card.on {
-		stroke: var(--brand);
-		stroke-width: 1.5;
-	}
-	.art .dot {
-		fill: var(--sl-color-gray-4);
-	}
-	.art .dot.on {
-		fill: var(--brand);
-	}
-	.art .line {
-		fill: var(--sl-color-gray-5);
-	}
-	.art text {
-		font: 500 11px var(--font-mono);
-		fill: var(--sl-color-gray-2);
+	.total {
+		font: 500 0.72rem var(--font-mono);
+		color: var(--sl-color-gray-3);
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
 	}
 
-	.notebooks {
+	/* Bento grid of notebooks */
+	.bento {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-		gap: 1px;
-		margin: 2.5rem 0;
-		background: var(--sl-color-hairline);
-		border: 1px solid var(--sl-color-hairline);
-		border-radius: 0.75rem;
-		overflow: hidden;
+		grid-template-columns: 1.3fr 1fr 1fr;
+		gap: 0.75rem;
 	}
-	.notebook {
+	.tile {
 		display: flex;
 		flex-direction: column;
 		gap: 0.4rem;
-		padding: 1.4rem 1.3rem;
-		background: var(--sl-color-bg);
+		min-height: 9.5rem;
+		padding: 1.15rem 1.2rem;
+		border-radius: var(--radius-lg);
 		text-decoration: none;
-		transition: background 0.15s;
+		transition:
+			transform 0.15s ease,
+			box-shadow 0.15s ease;
 	}
-	.notebook:hover {
-		background: var(--sl-color-bg-sidebar);
+	.tile:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 10px 24px -14px rgba(30, 40, 35, 0.45);
 	}
-	.num {
-		font: 500 0.72rem var(--font-mono);
-		color: var(--brand);
+	.tile-1 {
+		background: var(--tile-1);
+		color: var(--on-tile-1);
+		grid-row: span 2;
 	}
-	.notebook .title {
-		font-family: var(--font-serif);
-		font-size: 1.3rem;
-		color: var(--sl-color-white);
+	.tile-2 {
+		background: var(--tile-2);
+		color: var(--on-tile-2);
 	}
-	.notebook:hover .title {
-		color: var(--brand);
+	.tile-3 {
+		background: var(--tile-3);
+		color: var(--on-tile-3);
+		border: 1px solid var(--sl-color-hairline);
 	}
-	.notebook .desc {
+	.tile-4 {
+		background: var(--tile-4);
+		color: var(--on-tile-4);
+		grid-column: span 2;
+	}
+	.n,
+	.count {
+		font: 500 0.7rem var(--font-mono);
+		letter-spacing: 0.04em;
+		opacity: 0.8;
+	}
+	.name {
+		font-family: var(--font-display);
+		font-weight: 700;
+		font-size: 1.45rem;
+		line-height: 1.1;
+		letter-spacing: -0.01em;
+	}
+	.tile-1 .name {
+		font-size: 2rem;
+	}
+	.desc {
 		font-size: 0.9rem;
-		line-height: 1.55;
-		color: var(--sl-color-gray-2);
+		line-height: 1.5;
+		opacity: 0.85;
 	}
 	.count {
 		margin-top: auto;
-		padding-top: 0.5rem;
-		font: 500 0.72rem var(--font-mono);
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		color: var(--sl-color-gray-3);
+		padding-top: 0.6rem;
 	}
 
-	.lists {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
-		gap: 2.5rem 3rem;
-		padding: 2.5rem 0 1rem;
-		border-top: 1px solid var(--sl-color-hairline);
+	/* Recent notes */
+	.recent {
+		margin-top: 3rem;
 	}
 	h2 {
 		margin: 0 0 1rem;
-		font-family: var(--font-serif);
-		font-weight: 500;
+		font-family: var(--font-display);
+		font-weight: 700;
 		font-size: 1.5rem;
-	}
-	h2 a {
 		color: var(--sl-color-white);
-		text-decoration: none;
 	}
-	ul {
-		list-style: none;
-		margin: 0;
-		padding: 0;
+	.cards {
 		display: grid;
-		gap: 1.25rem;
+		grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+		gap: 0.75rem;
 	}
-	.day {
-		display: block;
-		font: 500 0.7rem var(--font-mono);
+	.card {
+		display: flex;
+		flex-direction: column;
+		gap: 0.3rem;
+		padding: 1rem 1.1rem;
+		background: var(--surface);
+		border: 1px solid var(--sl-color-hairline);
+		border-radius: var(--radius-md);
+		text-decoration: none;
+		transition: border-color 0.15s;
+	}
+	.card:hover {
+		border-color: var(--brand-solid);
+	}
+	.k {
+		font: 500 0.68rem var(--font-mono);
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
-		color: var(--sl-color-gray-3);
-	}
-	li a {
-		font-family: var(--font-serif);
-		font-size: 1.2rem;
 		color: var(--brand);
-		text-underline-offset: 3px;
 	}
-	li p {
-		margin: 0.3rem 0 0;
-		font-size: 0.95rem;
-		line-height: 1.6;
+	.t {
+		font-family: var(--font-display);
+		font-weight: 700;
+		font-size: 1.15rem;
+		color: var(--sl-color-white);
+	}
+	.d {
+		font-size: 0.88rem;
+		line-height: 1.5;
 		color: var(--sl-color-gray-2);
 	}
-	.none {
-		margin: 0;
+	.when {
+		margin-top: 0.3rem;
+		font: 500 0.68rem var(--font-mono);
 		color: var(--sl-color-gray-3);
-		font-style: italic;
 	}
 
-	@media (max-width: 50rem) {
-		.hero {
-			grid-template-columns: 1fr;
-			padding-top: 2rem;
+	@media (max-width: 40rem) {
+		.bento {
+			grid-template-columns: 1fr 1fr;
 		}
-		.art {
-			display: none;
+		.tile-1,
+		.tile-4 {
+			grid-row: auto;
+			grid-column: span 2;
+		}
+		.tile-1 {
+			min-height: 8rem;
 		}
 	}
 </style>

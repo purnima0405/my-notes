@@ -24,6 +24,8 @@ export const collections = {
 				resources: z.array(resource).default([]),
 				/** Only used on a notebook's index page to order notebooks. */
 				sectionOrder: z.number().optional(),
+				/** Short name shown on the home page tile (defaults to the title without "Notes"). */
+				shortTitle: z.string().optional(),
 				/** Set automatically for standalone .html notes. */
 				htmlSrc: z.string().optional(),
 			}),

@@ -5,6 +5,7 @@ export type Entry = CollectionEntry<'docs'>;
 export interface Section {
 	id: string;
 	title: string;
+	shortTitle: string;
 	description?: string;
 	order: number;
 	notes: Entry[];
@@ -42,6 +43,7 @@ export async function getSections(): Promise<Section[]> {
 		.map((s) => ({
 			id: s.id,
 			title: s.data.title,
+			shortTitle: s.data.shortTitle ?? s.data.title.replace(/\s+Notes$/, ''),
 			description: s.data.description,
 			order: s.data.sectionOrder ?? 100,
 			notes: notes.filter((n) => n.id.startsWith(s.id + '/')).sort(sortNotes),

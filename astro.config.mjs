@@ -43,12 +43,9 @@ export default defineConfig({
 			logo: { src: './assets/icon.svg' },
 			favicon: '/favicon.svg',
 			customCss: [
-				'@fontsource/ibm-plex-sans/400.css',
-				'@fontsource/ibm-plex-sans/400-italic.css',
-				'@fontsource/ibm-plex-sans/500.css',
-				'@fontsource/ibm-plex-sans/600.css',
-				'@fontsource-variable/newsreader/opsz.css',
-				'@fontsource-variable/newsreader/opsz-italic.css',
+				'@fontsource-variable/inter',
+				'@fontsource-variable/inter/standard-italic.css',
+				'@fontsource-variable/bricolage-grotesque/opsz.css',
 				'@fontsource-variable/jetbrains-mono',
 				'./src/styles/custom.css',
 			],
@@ -56,7 +53,7 @@ export default defineConfig({
 			routeMiddleware: './src/routeData.ts',
 			head: [
 				{ tag: 'link', attrs: { rel: 'manifest', href: `${base.replace(/\/$/, '')}/manifest.webmanifest` } },
-				{ tag: 'meta', attrs: { name: 'theme-color', content: '#f6f1e7' } },
+				{ tag: 'meta', attrs: { name: 'theme-color', content: '#F5F3EE' } },
 				{ tag: 'meta', attrs: { name: 'mobile-web-app-capable', content: 'yes' } },
 			],
 			components: {

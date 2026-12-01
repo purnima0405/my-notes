@@ -45,13 +45,19 @@ const notes = section?.notes ?? [];
 		list-style: none;
 		margin: 0.5rem 0 0;
 		padding: 0;
+		display: grid;
+		gap: 0.75rem;
 	}
 	li {
-		padding: 1.25rem 0;
-		border-top: 1px solid var(--sl-color-hairline);
+		margin: 0;
+		padding: 1.1rem 1.25rem;
+		background: var(--surface);
+		border: 1px solid var(--sl-color-hairline);
+		border-radius: var(--radius-md);
+		transition: border-color 0.15s;
 	}
-	li:last-child {
-		border-bottom: 1px solid var(--sl-color-hairline);
+	li:hover {
+		border-color: var(--brand-solid);
 	}
 	.meta {
 		margin: 0 0 0.3rem;
@@ -62,11 +68,11 @@ const notes = section?.notes ?? [];
 		color: var(--brand);
 	}
 	a {
-		font-family: var(--font-serif);
-		font-size: 1.35rem;
+		font-family: var(--font-display);
+		font-weight: 700;
+		font-size: 1.3rem;
 		color: var(--sl-color-white);
-		text-decoration-color: var(--brand);
-		text-underline-offset: 4px;
+		text-decoration: none;
 	}
 	a:hover {
 		color: var(--brand);
